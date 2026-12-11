@@ -6,21 +6,16 @@ import EventsDashboardPage from './pages/EventsDashboardPage.jsx';
 import EventDetailsPage from './pages/EventDetailsPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
-
-function PlaceholderPage({ title }) {
-  return (
-    <div className="mx-auto max-w-4xl px-4 py-12 text-center">
-      <h1 className="text-2xl font-bold text-brand-navy-900">{title}</h1>
-      <p className="mt-2 text-sm text-brand-navy-600">Coming in Phase 4B.</p>
-    </div>
-  );
-}
+import MyBookingsPage from './pages/MyBookingsPage.jsx';
+import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
+import EventFormPage from './pages/EventFormPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
 
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <div className="min-h-screen bg-brand-navy-50 text-brand-navy">
+        <div className="min-h-screen bg-slate-50 text-brand-navy">
           <Navbar />
           <main>
             <Routes>
@@ -32,7 +27,15 @@ export default function App() {
                 path="/my-bookings"
                 element={
                   <ProtectedRoute>
-                    <PlaceholderPage title="My Bookings" />
+                    <MyBookingsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedRoute>
+                    <ProfilePage />
                   </ProtectedRoute>
                 }
               />
@@ -40,7 +43,23 @@ export default function App() {
                 path="/admin"
                 element={
                   <ProtectedRoute requireAdmin>
-                    <PlaceholderPage title="Admin Dashboard" />
+                    <AdminDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/events/new"
+                element={
+                  <ProtectedRoute requireAdmin>
+                    <EventFormPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/events/:id/edit"
+                element={
+                  <ProtectedRoute requireAdmin>
+                    <EventFormPage />
                   </ProtectedRoute>
                 }
               />

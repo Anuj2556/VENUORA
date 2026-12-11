@@ -102,8 +102,9 @@ describe('MyBookingsPage', () => {
     await user.click(screen.getByRole('button', { name: /confirm cancellation/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/cancelled/i)).toBeInTheDocument();
+      expect(screen.getByText(/^cancelled$/i)).toBeInTheDocument();
     });
+    expect(screen.getByText(/booking cancelled and seats restored/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument();
   });
 });
