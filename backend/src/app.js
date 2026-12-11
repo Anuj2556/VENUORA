@@ -11,10 +11,20 @@ import { ApiError } from './utils/ApiError.js';
 
 const app = express();
 
+const allowedOrigins = env.clientUrl
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
 app.use(helmet());
 app.use(
   cors({
-    origin: env.clientUrl,
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin.replace(/\/$/, ''))) {
+        return callback(null, true);
+      }
+      return callback(new Error('Origin not allowed by CORS.'));
+    },
     credentials: true,
   }),
 );
