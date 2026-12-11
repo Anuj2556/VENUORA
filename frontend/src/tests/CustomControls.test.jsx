@@ -1,0 +1,69 @@
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import CustomSelect from '../components/CustomSelect.jsx';
+import CustomDateInput from '../components/CustomDateInput.jsx';
+
+describe('CustomSelect', () => {
+  it('opens a custom listbox popup and selects an option', async () => {
+    const user = userEvent.setup();
+    function Wrapper() {
+      const [val, setVal] = useState('');
+      return (
+        <CustomSelect
+          id="category"
+          label="Category"
+          value={val}
+          onChange={setVal}
+          placeholder="All Categories"
+          options={[
+            { value: '', label: 'All Categories' },
+            { value: 'Concert', label: 'Concert' },
+            { value: 'Workshop', label: 'Workshop' },
+          ]}
+        />
+      );
+    }
+
+    render(<Wrapper />);
+    const trigger = screen.getByRole('button', { name: /category/i });
+    expect(trigger).toHaveTextContent('All Categories');
+
+    await user.click(trigger);
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('option', { name: 'Concert' }));
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(trigger).toHaveTextContent('Concert');
+  });
+});
+
+describe('CustomDateInput', () => {
+  it('allows typing a date directly and selecting a date from the custom calendar popup', async () => {
+    const user = userEvent.setup();
+    function Wrapper() {
+      const [date, setDate] = useState('');
+      return (
+        <CustomDateInput
+          id="startDate"
+          label="From Date"
+          value={date}
+          onChange={setDate}
+        />
+      );
+    }
+
+    render(<Wrapper />);
+    const input = screen.getByLabelText(/from date/i);
+
+    await user.type(input, '2026-12-20');
+    expect(input).toHaveValue('2026-12-20');
+
+    await user.click(screen.getByRole('button', { name: /open calendar/i }));
+    expect(screen.getByRole('dialog', { name: /choose date/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /25/ }));
+    expect(input).toHaveValue('2026-12-25');
+    expect(screen.queryByRole('dialog', { name: /choose date/i })).not.toBeInTheDocument();
+  });
+});

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 0 180 180" fill="none">
+  <title>Venuora Ticket Icon</title>
+  <path d="M35 30 H137 C137 46 149 58 165 58 V122 C149 122 137 134 137 150 H35 C35 134 23 122 7 122 V58 C23 58 35 46 35 30Z" fill="#17212B" />
+  <path d="M137 62 V118" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="5 6" opacity="0.4" />
+  <path d="M49 65 L81 116 L116 65" stroke="#FF725E" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
