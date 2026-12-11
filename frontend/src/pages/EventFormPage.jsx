@@ -89,6 +89,11 @@ export default function EventFormPage() {
       return;
     }
 
+    if (!isEditing && parsedDateResult.dateObj <= new Date()) {
+      setError('Event date & time must be in the future so users can book tickets.');
+      return;
+    }
+
     const parsedPrice = Number(form.ticketPrice);
     if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
       setError('Ticket price must be 0 or higher.');

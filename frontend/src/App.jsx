@@ -10,6 +10,7 @@ import MyBookingsPage from './pages/MyBookingsPage.jsx';
 import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
 import EventFormPage from './pages/EventFormPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
+import CheckoutPage from './pages/CheckoutPage.jsx';
 
 export default function App() {
   return (
@@ -21,6 +22,14 @@ export default function App() {
             <Routes>
               <Route path="/" element={<EventsDashboardPage />} />
               <Route path="/events/:id" element={<EventDetailsPage />} />
+              <Route
+                path="/events/:id/checkout"
+                element={
+                  <ProtectedRoute>
+                    <CheckoutPage />
+                  </ProtectedRoute>
+                }
+              />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route
