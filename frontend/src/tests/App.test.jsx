@@ -1,9 +1,26 @@
 import { render, screen } from '@testing-library/react';
+import { vi } from 'vitest';
 import App from '../App.jsx';
 
 describe('App', () => {
-  it('renders the Venuora branding heading', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ events: [] }),
+      }),
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('renders the Venuora branding heading', async () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: /venuora/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /venuora/i })).toBeInTheDocument();
   });
 });
