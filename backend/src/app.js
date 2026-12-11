@@ -3,6 +3,9 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config/env.js';
+import authRoutes from './routes/authRoutes.js';
+import { errorMiddleware } from './middleware/errorMiddleware.js';
+import { ApiError } from './utils/ApiError.js';
 
 const app = express();
 
@@ -25,5 +28,13 @@ app.get('/api/health', (_req, res) => {
     service: 'Venuora API',
   });
 });
+
+app.use('/api/auth', authRoutes);
+
+app.use((_req, _res, next) => {
+  next(new ApiError(404, 'API route not found.'));
+});
+
+app.use(errorMiddleware);
 
 export default app;
