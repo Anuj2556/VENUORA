@@ -1,3 +1,15 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #f4f6f8;
+    color: #17212b;
+  }
+
+  ::selection {
+    background-color: #ffe4de;
+    color: #17212b;
+  }
+}

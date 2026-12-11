@@ -67,7 +67,8 @@ describe('EventsDashboardPage', () => {
     expect(screen.getByText(/sold out/i)).toBeInTheDocument();
 
     await user.type(screen.getByPlaceholderText(/search by event name or venue/i), 'Mumbai');
-    await user.selectOptions(screen.getByLabelText(/category/i), 'Concert');
+    await user.click(screen.getByRole('button', { name: /category/i }));
+    await user.click(screen.getByRole('option', { name: 'Concert' }));
     await user.click(screen.getByRole('button', { name: /apply filters/i }));
 
     await waitFor(() => {
