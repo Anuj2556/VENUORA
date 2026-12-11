@@ -139,9 +139,14 @@ describe('AdminDashboardPage & EventFormPage', () => {
     await user.type(screen.getByLabelText(/event code/i), 'EVT-NEW-01');
     await user.type(screen.getByLabelText(/event name/i), 'Design Jam');
     await user.type(screen.getByLabelText(/venue/i), 'Pune Studio');
+    const futureInputDate = new Date(Date.now() + 86400000 * 10);
+    const dd = String(futureInputDate.getDate()).padStart(2, '0');
+    const mm = String(futureInputDate.getMonth() + 1).padStart(2, '0');
+    const yyyy = futureInputDate.getFullYear();
+
     await user.click(screen.getByRole('button', { name: /category/i }));
     await user.click(screen.getByRole('option', { name: 'Workshop' }));
-    await user.type(screen.getByLabelText(/date & time/i), '28/12/2026 06:00 PM');
+    await user.type(screen.getByLabelText(/date & time/i), `${dd}/${mm}/${yyyy} 06:00 PM`);
     await user.type(screen.getByLabelText(/ticket price/i), '499');
     await user.type(screen.getByLabelText(/total seats/i), '80');
 
