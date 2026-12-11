@@ -8,7 +8,7 @@ import StatusBadge from '../components/StatusBadge.jsx';
 
 export default function EventDetailsPage() {
   const { id } = useParams();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isAdmin } = useAuth();
 
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -210,6 +210,19 @@ export default function EventDetailsPage() {
                 className="mt-3 inline-flex w-full justify-center rounded-xl bg-brand-coral-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-coral-600"
               >
                 Sign In to Book
+              </Link>
+            </div>
+          ) : isAdmin ? (
+            <div className="mt-6 rounded-xl border border-brand-coral-200 bg-brand-coral-50 p-4 text-center">
+              <p className="text-sm font-medium text-brand-navy">
+                Admin accounts cannot book tickets. Sign in with a regular user account to reserve
+                seats.
+              </p>
+              <Link
+                to="/admin"
+                className="mt-3 inline-flex w-full justify-center rounded-xl bg-brand-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-navy-800"
+              >
+                Go to Admin Dashboard
               </Link>
             </div>
           ) : (

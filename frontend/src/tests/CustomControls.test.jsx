@@ -39,7 +39,7 @@ describe('CustomSelect', () => {
 });
 
 describe('CustomDateInput', () => {
-  it('allows typing a date directly and selecting a date from the custom calendar popup', async () => {
+  it('auto-formats typed DD/MM/YYYY input and selects a date from the custom calendar popup', async () => {
     const user = userEvent.setup();
     function Wrapper() {
       const [date, setDate] = useState('');
@@ -56,14 +56,41 @@ describe('CustomDateInput', () => {
     render(<Wrapper />);
     const input = screen.getByLabelText(/from date/i);
 
-    await user.type(input, '2026-12-20');
-    expect(input).toHaveValue('2026-12-20');
+    await user.type(input, '20122026');
+    expect(input).toHaveValue('20/12/2026');
 
     await user.click(screen.getByRole('button', { name: /open calendar/i }));
     expect(screen.getByRole('dialog', { name: /choose date/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /25/ }));
-    expect(input).toHaveValue('2026-12-25');
+    expect(input).toHaveValue('25/12/2026');
     expect(screen.queryByRole('dialog', { name: /choose date/i })).not.toBeInTheDocument();
+  });
+
+  it('allows selecting 12-hour time across Hour, Min, and AM/PM columns', async () => {
+    const user = userEvent.setup();
+    function TimeWrapper() {
+      const [date, setDate] = useState('25/12/2026 06:00 PM');
+      return (
+        <CustomDateInput
+          id="eventDateTime"
+          label="Date & Time"
+          includeTime
+          value={date}
+          onChange={setDate}
+        />
+      );
+    }
+
+    render(<TimeWrapper />);
+    const input = screen.getByLabelText(/date & time/i);
+
+    await user.click(screen.getByRole('button', { name: /open calendar/i }));
+    await user.click(screen.getByRole('button', { name: /select time/i }));
+    await user.click(screen.getByRole('button', { name: 'Hour 07' }));
+    await user.click(screen.getByRole('button', { name: 'Minute 30' }));
+    await user.click(screen.getByRole('button', { name: 'Period AM' }));
+
+    expect(input).toHaveValue('25/12/2026 07:30 AM');
   });
 });

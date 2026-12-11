@@ -60,9 +60,11 @@ export default function Navbar() {
             <NavLink to="/" end className={navLinkClass}>
               Events
             </NavLink>
-            <NavLink to="/my-bookings" className={navLinkClass}>
-              My Bookings
-            </NavLink>
+            {!isAdmin && (
+              <NavLink to="/my-bookings" className={navLinkClass}>
+                My Bookings
+              </NavLink>
+            )}
             {isAdmin && (
               <NavLink to="/admin" className={navLinkClass}>
                 <span className="inline-flex items-center gap-1">
@@ -166,13 +168,15 @@ export default function Navbar() {
               >
                 Events
               </NavLink>
-              <NavLink
-                to="/my-bookings"
-                onClick={() => setMenuOpen(false)}
-                className="block py-1 text-sm font-medium text-brand-navy-700"
-              >
-                My Bookings
-              </NavLink>
+              {!isAdmin && (
+                <NavLink
+                  to="/my-bookings"
+                  onClick={() => setMenuOpen(false)}
+                  className="block py-1 text-sm font-medium text-brand-navy-700"
+                >
+                  My Bookings
+                </NavLink>
+              )}
               <NavLink
                 to="/profile"
                 onClick={() => setMenuOpen(false)}

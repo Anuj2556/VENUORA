@@ -44,13 +44,15 @@ export default function ProfilePage() {
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            to="/my-bookings"
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-coral-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-coral-600"
-          >
-            <Ticket className="h-4 w-4" />
-            View My Bookings
-          </Link>
+          {!isAdmin && (
+            <Link
+              to="/my-bookings"
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-coral-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-coral-600"
+            >
+              <Ticket className="h-4 w-4" />
+              View My Bookings
+            </Link>
+          )}
           <Link
             to="/"
             className="inline-flex items-center gap-2 rounded-xl border border-brand-navy-200 px-4 py-2.5 text-sm font-medium text-brand-navy-700 hover:bg-brand-navy-50"

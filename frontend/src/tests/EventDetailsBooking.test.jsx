@@ -131,4 +131,44 @@ describe('EventDetailsPage & Booking Widget', () => {
     expect(await screen.findByText('Sold Out Concert')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /sold out/i })).toBeDisabled();
   });
+
+  it('prevents admin accounts from booking tickets', async () => {
+    const futureDate = new Date(Date.now() + 86400000 * 4).toISOString();
+
+    const fetchMock = vi.fn((url) => {
+      if (url.endsWith('/auth/me')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            user: { id: 'a1', name: 'Admin', email: 'admin@venuora.com', role: 'admin' },
+          }),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          event: {
+            _id: 'e1',
+            eventCode: 'EVT-LIVE-01',
+            name: 'Indie Jazz Night',
+            venue: 'Pune',
+            category: 'Concert',
+            date: futureDate,
+            ticketPrice: 500,
+            totalSeats: 50,
+            availableSeats: 10,
+          },
+        }),
+      });
+    });
+
+    vi.stubGlobal('fetch', fetchMock);
+    renderDetails();
+
+    expect(await screen.findByText('Indie Jazz Night')).toBeInTheDocument();
+    expect(screen.getByText(/admin accounts cannot book tickets/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /book tickets/i })).not.toBeInTheDocument();
+  });
 });

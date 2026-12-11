@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
+import { formatDisplayDateTime, parseDisplayDate } from '../utils/formatters.js';
 import CustomSelect from '../components/CustomSelect.jsx';
 import CustomDateInput from '../components/CustomDateInput.jsx';
 
@@ -12,13 +13,6 @@ const CATEGORY_OPTIONS = [
   { value: 'Entertainment', label: 'Entertainment' },
   { value: 'Sports', label: 'Sports' },
 ];
-
-function toDateTimeLocalString(isoString) {
-  const d = new Date(isoString);
-  if (Number.isNaN(d.getTime())) return '';
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
 
 export default function EventFormPage() {
   const { id } = useParams();
@@ -54,7 +48,7 @@ export default function EventFormPage() {
             description: data.event.description || '',
             venue: data.event.venue || '',
             category: data.event.category || '',
-            date: toDateTimeLocalString(data.event.date),
+            date: formatDisplayDateTime(data.event.date),
             ticketPrice: String(data.event.ticketPrice ?? ''),
             totalSeats: String(data.event.totalSeats ?? ''),
           });
@@ -89,9 +83,9 @@ export default function EventFormPage() {
       return;
     }
 
-    const parsedDate = new Date(form.date.trim());
-    if (Number.isNaN(parsedDate.getTime())) {
-      setError('Please enter a valid date and time (e.g. 2026-12-28T18:00).');
+    const parsedDateResult = parseDisplayDate(form.date.trim());
+    if (!parsedDateResult) {
+      setError('Please enter a valid date and time (e.g. 28/12/2026 06:00 PM).');
       return;
     }
 
@@ -107,7 +101,7 @@ export default function EventFormPage() {
       description: form.description.trim(),
       venue: form.venue.trim(),
       category: form.category,
-      date: parsedDate.toISOString(),
+      date: parsedDateResult.dateObj.toISOString(),
       ticketPrice: parsedPrice,
     };
 

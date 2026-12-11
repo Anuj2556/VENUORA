@@ -100,6 +100,17 @@ describe('Ticket Booking API (POST /api/events/:id/book)', () => {
     expect(res.status).toBe(401);
   });
 
+  it('prevents admin accounts from booking tickets (403) without changing seats', async () => {
+    const res = await request(app)
+      .post(`/api/events/${upcomingEvent._id}/book`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ ticketQuantity: 1 });
+
+    expect(res.status).toBe(403);
+    const unchanged = await Event.findById(upcomingEvent._id);
+    expect(unchanged.availableSeats).toBe(4);
+  });
+
   it('creates a confirmed booking, calculates total price, and decrements availableSeats', async () => {
     const res = await request(app)
       .post(`/api/events/${upcomingEvent._id}/book`)

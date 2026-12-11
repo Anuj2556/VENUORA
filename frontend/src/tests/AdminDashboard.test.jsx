@@ -141,7 +141,7 @@ describe('AdminDashboardPage & EventFormPage', () => {
     await user.type(screen.getByLabelText(/venue/i), 'Pune Studio');
     await user.click(screen.getByRole('button', { name: /category/i }));
     await user.click(screen.getByRole('option', { name: 'Workshop' }));
-    await user.type(screen.getByLabelText(/date & time/i), '2026-12-28T18:00');
+    await user.type(screen.getByLabelText(/date & time/i), '28/12/2026 06:00 PM');
     await user.type(screen.getByLabelText(/ticket price/i), '499');
     await user.type(screen.getByLabelText(/total seats/i), '80');
 

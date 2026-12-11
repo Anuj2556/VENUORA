@@ -7,7 +7,11 @@ import { ApiError } from '../utils/ApiError.js';
  * Book tickets for an upcoming event inside an ACID MongoDB transaction.
  * Uses an atomic conditional update on availableSeats to prevent overselling.
  */
-export async function bookTickets(eventId, userId, ticketQuantity) {
+export async function bookTickets(eventId, userId, ticketQuantity, userRole = 'user') {
+  if (userRole === 'admin') {
+    throw new ApiError(403, 'Admin accounts cannot book tickets. Please use a regular user account.');
+  }
+
   const session = await mongoose.startSession();
   let createdBooking;
 

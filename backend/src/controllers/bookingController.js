@@ -4,7 +4,7 @@ import { bookTickets, getUserBookings, cancelBooking } from '../services/booking
 
 export const book = asyncHandler(async (req, res) => {
   const { ticketQuantity } = validateBookTickets(req.body);
-  const booking = await bookTickets(req.params.id, req.user.id, ticketQuantity);
+  const booking = await bookTickets(req.params.id, req.user.id, ticketQuantity, req.user.role);
   res.status(201).json({ booking });
 });
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Search, SlidersHorizontal, RotateCcw } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
+import { toApiDateParam } from '../utils/formatters.js';
 import EventCard from '../components/EventCard.jsx';
 import CustomSelect from '../components/CustomSelect.jsx';
 import CustomDateInput from '../components/CustomDateInput.jsx';
@@ -38,8 +39,19 @@ export default function EventsDashboardPage() {
       if (activeFilters.category) params.set('category', activeFilters.category);
       if (activeFilters.minPrice !== '') params.set('minPrice', activeFilters.minPrice);
       if (activeFilters.maxPrice !== '') params.set('maxPrice', activeFilters.maxPrice);
-      if (activeFilters.startDate) params.set('startDate', activeFilters.startDate);
-      if (activeFilters.endDate) params.set('endDate', activeFilters.endDate);
+      if (activeFilters.startDate.trim()) {
+        const apiStart = toApiDateParam(activeFilters.startDate);
+        if (!apiStart) {
+          setError('Please enter From Date in DD/MM/YYYY format.');
+          setLoading(false);
+          return;
+        }
+        params.set('startDate', apiStart);
+      }
+      if (activeFilters.endDate.trim()) {
+        const apiEnd = toApiDateParam(activeFilters.endDate);
+        if (apiEnd) params.set('endDate', apiEnd);
+      }
 
       const queryString = params.toString();
       const data = await apiRequest(`/events${queryString ? `?${queryString}` : ''}`);
