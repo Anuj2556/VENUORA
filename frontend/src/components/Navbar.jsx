@@ -37,14 +37,14 @@ export default function Navbar() {
   }
 
   const navLinkClass = ({ isActive }) =>
-    `text-sm font-medium transition ${
+    `inline-flex h-9 items-center gap-1.5 text-sm font-medium leading-none transition ${
       isActive ? 'text-brand-coral-500' : 'text-brand-navy-600 hover:text-brand-navy'
     }`;
 
   return (
     <header className="sticky top-0 z-30 border-b border-brand-navy-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-2.5">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 md:grid md:grid-cols-3 lg:px-8">
+        <Link to="/" className="flex items-center gap-2.5 md:justify-self-start">
           <img
             src="/logo.svg"
             alt="Venuora logo"
@@ -55,8 +55,8 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {isAuthenticated && (
-          <nav className="hidden md:flex items-center gap-6">
+        {isAuthenticated ? (
+          <nav className="hidden md:flex md:justify-self-center items-center gap-6">
             <NavLink to="/" end className={navLinkClass}>
               Events
             </NavLink>
@@ -67,16 +67,16 @@ export default function Navbar() {
             )}
             {isAdmin && (
               <NavLink to="/admin" className={navLinkClass}>
-                <span className="inline-flex items-center gap-1">
-                  <ShieldCheck className="h-4 w-4" />
-                  Admin Dashboard
-                </span>
+                <ShieldCheck className="h-4 w-4 shrink-0" />
+                <span>Admin Dashboard</span>
               </NavLink>
             )}
           </nav>
+        ) : (
+          <div className="hidden md:block" />
         )}
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex md:justify-self-end items-center gap-3">
           {isAuthenticated ? (
             <div ref={userMenuRef} className="relative">
               <button

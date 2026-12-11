@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, CheckCircle2, MapPin, Users } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Calendar, MapPin, Users } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { formatCurrency, formatEventDate, isEventPast } from '../utils/formatters.js';
@@ -8,6 +8,7 @@ import StatusBadge from '../components/StatusBadge.jsx';
 
 export default function EventDetailsPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { isAuthenticated, isAdmin } = useAuth();
 
   const [event, setEvent] = useState(null);
@@ -16,8 +17,6 @@ export default function EventDetailsPage() {
 
   const [quantity, setQuantity] = useState(1);
   const [bookingError, setBookingError] = useState('');
-  const [bookingSuccess, setBookingSuccess] = useState('');
-  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -70,17 +69,16 @@ export default function EventDetailsPage() {
 
   const past = isEventPast(event.date);
   const soldOut = event.availableSeats === 0;
-  const bookingDisabled = past || soldOut || submitting;
+  const bookingDisabled = past || soldOut;
 
   const parsedQty = Number(quantity);
   const isQtyValid =
     Number.isInteger(parsedQty) && parsedQty >= 1 && parsedQty <= event.availableSeats;
   const totalPrice = Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty * event.ticketPrice : 0;
 
-  async function handleBook(e) {
+  function handleBook(e) {
     e.preventDefault();
     setBookingError('');
-    setBookingSuccess('');
 
     if (!Number.isInteger(parsedQty) || parsedQty < 1) {
       setBookingError('Please enter a valid whole number of tickets (minimum 1).');
@@ -91,25 +89,9 @@ export default function EventDetailsPage() {
       return;
     }
 
-    setSubmitting(true);
-    try {
-      const data = await apiRequest(`/events/${event._id}/book`, {
-        method: 'POST',
-        body: { ticketQuantity: parsedQty },
-      });
-      setEvent((prev) => ({
-        ...prev,
-        availableSeats: prev.availableSeats - parsedQty,
-      }));
-      setBookingSuccess(
-        `Booking confirmed! ${data.booking.ticketQuantity} ticket(s) reserved for ${formatCurrency(data.booking.totalPrice)}.`,
-      );
-      setQuantity(1);
-    } catch (err) {
-      setBookingError(err.message);
-    } finally {
-      setSubmitting(false);
-    }
+    navigate(`/events/${event._id}/checkout?qty=${parsedQty}`, {
+      state: { event, ticketQuantity: parsedQty },
+    });
   }
 
   return (
@@ -174,24 +156,6 @@ export default function EventDetailsPage() {
             {formatCurrency(event.ticketPrice)}
             <span className="text-sm font-normal text-brand-navy-500"> / ticket</span>
           </p>
-
-          {bookingSuccess && (
-            <div
-              role="status"
-              className="mt-4 rounded-xl border border-brand-coral-200 bg-brand-coral-50 p-3.5 text-sm text-brand-navy-800"
-            >
-              <p className="flex items-center gap-1.5 font-semibold">
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                {bookingSuccess}
-              </p>
-              <Link
-                to="/my-bookings"
-                className="mt-2 inline-block font-semibold text-brand-coral-700 underline"
-              >
-                View in My Bookings
-              </Link>
-            </div>
-          )}
 
           {bookingError && (
             <div
@@ -259,13 +223,7 @@ export default function EventDetailsPage() {
                 disabled={bookingDisabled || !isQtyValid}
                 className="w-full rounded-xl bg-brand-coral-500 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-coral-600 disabled:cursor-not-allowed disabled:bg-brand-navy-300"
               >
-                {past
-                  ? 'Event Ended'
-                  : soldOut
-                    ? 'Sold Out'
-                    : submitting
-                      ? 'Confirming Booking...'
-                      : 'Book Tickets'}
+                {past ? 'Event Ended' : soldOut ? 'Sold Out' : 'Book Tickets'}
               </button>
             </form>
           )}

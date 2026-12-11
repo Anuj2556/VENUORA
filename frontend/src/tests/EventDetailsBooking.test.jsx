@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext.jsx';
 import EventDetailsPage from '../pages/EventDetailsPage.jsx';
+import CheckoutPage from '../pages/CheckoutPage.jsx';
 
 describe('EventDetailsPage & Booking Widget', () => {
   beforeEach(() => {
@@ -18,13 +19,14 @@ describe('EventDetailsPage & Booking Widget', () => {
         <AuthProvider>
           <Routes>
             <Route path="/events/:id" element={<EventDetailsPage />} />
+            <Route path="/events/:id/checkout" element={<CheckoutPage />} />
           </Routes>
         </AuthProvider>
       </MemoryRouter>,
     );
   }
 
-  it('calculates total price live, submits valid booking, and updates available seats', async () => {
+  it('calculates total price live and navigates to mock payment checkout to confirm booking', async () => {
     const user = userEvent.setup();
     const futureDate = new Date(Date.now() + 86400000 * 4).toISOString();
 
@@ -87,9 +89,12 @@ describe('EventDetailsPage & Booking Widget', () => {
 
     await user.click(screen.getByRole('button', { name: /book tickets/i }));
 
-    expect(await screen.findByText(/booking confirmed/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /checkout/i })).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/upi id/i), 'alice@upi');
+    await user.click(screen.getByRole('button', { name: /pay/i }));
+
     await waitFor(() => {
-      expect(screen.getByText(/2 seats available/i)).toBeInTheDocument();
+      expect(screen.getByText(/payment successful & booking confirmed/i)).toBeInTheDocument();
     });
   });
 
