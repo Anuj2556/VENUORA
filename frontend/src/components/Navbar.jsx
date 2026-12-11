@@ -1,0 +1,160 @@
+import { useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Menu, X, LogOut, ShieldCheck, Ticket } from 'lucide-react';
+import { useAuth } from '../context/AuthContext.jsx';
+
+export default function Navbar() {
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    setMenuOpen(false);
+    navigate('/login');
+  }
+
+  const navLinkClass = ({ isActive }) =>
+    `text-sm font-medium transition ${
+      isActive ? 'text-brand-coral-500' : 'text-brand-navy-600 hover:text-brand-navy'
+    }`;
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-brand-navy-200 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link to="/" className="flex items-center gap-2.5">
+          <img
+            src="/logo.svg"
+            alt="Venuora logo"
+            className="h-9 w-9 rounded-xl object-contain"
+          />
+          <span className="text-xl font-bold tracking-tight text-brand-navy">
+            Venuora<span className="text-brand-coral-500">.</span>
+          </span>
+        </Link>
+
+        <nav className="hidden md:flex items-center gap-6">
+          <NavLink to="/" end className={navLinkClass}>
+            Events
+          </NavLink>
+          {isAuthenticated && (
+            <NavLink to="/my-bookings" className={navLinkClass}>
+              My Bookings
+            </NavLink>
+          )}
+          {isAdmin && (
+            <NavLink to="/admin" className={navLinkClass}>
+              <span className="inline-flex items-center gap-1">
+                <ShieldCheck className="h-4 w-4" />
+                Admin Dashboard
+              </span>
+            </NavLink>
+          )}
+        </nav>
+
+        <div className="hidden md:flex items-center gap-3">
+          {isAuthenticated ? (
+            <>
+              <div className="text-right">
+                <p className="text-sm font-semibold text-brand-navy-800">{user.name}</p>
+                <p className="text-xs text-brand-navy-500 capitalize">{user.role}</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-brand-navy-200 px-3.5 py-2 text-sm font-medium text-brand-navy-700 hover:bg-brand-navy-50"
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="rounded-xl px-4 py-2 text-sm font-medium text-brand-navy-700 hover:bg-brand-navy-100"
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/register"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-coral-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-coral-600"
+              >
+                <Ticket className="h-4 w-4" />
+                Get Started
+              </Link>
+            </>
+          )}
+        </div>
+
+        <button
+          type="button"
+          aria-label="Toggle navigation menu"
+          onClick={() => setMenuOpen((open) => !open)}
+          className="md:hidden rounded-lg p-2 text-brand-navy-600 hover:bg-brand-navy-100"
+        >
+          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      </div>
+
+      {menuOpen && (
+        <div className="border-t border-brand-navy-200 bg-white px-4 py-4 md:hidden space-y-3">
+          <NavLink
+            to="/"
+            end
+            onClick={() => setMenuOpen(false)}
+            className="block py-1 text-sm font-medium text-brand-navy-700"
+          >
+            Events
+          </NavLink>
+          {isAuthenticated && (
+            <NavLink
+              to="/my-bookings"
+              onClick={() => setMenuOpen(false)}
+              className="block py-1 text-sm font-medium text-brand-navy-700"
+            >
+              My Bookings
+            </NavLink>
+          )}
+          {isAdmin && (
+            <NavLink
+              to="/admin"
+              onClick={() => setMenuOpen(false)}
+              className="block py-1 text-sm font-medium text-brand-coral-600"
+            >
+              Admin Dashboard
+            </NavLink>
+          )}
+          <div className="border-t border-brand-navy-100 pt-3 flex items-center justify-between">
+            {isAuthenticated ? (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="text-sm font-medium text-brand-coral-600"
+              >
+                Logout ({user.name})
+              </button>
+            ) : (
+              <div className="flex gap-3">
+                <Link
+                  to="/login"
+                  onClick={() => setMenuOpen(false)}
+                  className="text-sm font-medium text-brand-navy-700"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  to="/register"
+                  onClick={() => setMenuOpen(false)}
+                  className="text-sm font-semibold text-brand-coral-600"
+                >
+                  Register
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
