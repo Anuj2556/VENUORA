@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Edit3, Plus, PlusCircle, Trash2 } from 'lucide-react';
+import { Edit3, ExternalLink, Plus, PlusCircle, Trash2 } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
 import { formatCurrency, formatEventDate, isEventPast } from '../utils/formatters.js';
 import StatusBadge from '../components/StatusBadge.jsx';
@@ -151,9 +151,12 @@ export default function AdminDashboardPage() {
                         <p className="text-xs font-mono text-slate-500">{ev.eventCode}</p>
                       </td>
                       <td className="px-5 py-4">
-                        <StatusBadge variant={past ? 'past' : 'available'}>
-                          {ev.category}
-                        </StatusBadge>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <StatusBadge variant={past ? 'past' : 'available'}>
+                            {ev.category}
+                          </StatusBadge>
+                          {past && <StatusBadge variant="past">Past</StatusBadge>}
+                        </div>
                       </td>
                       <td className="px-5 py-4 text-slate-600">
                         <p>{formatEventDate(ev.date)}</p>
@@ -167,6 +170,13 @@ export default function AdminDashboardPage() {
                       </td>
                       <td className="px-5 py-4 text-right">
                         <div className="inline-flex items-center gap-2">
+                          <Link
+                            to={`/events/${ev._id}`}
+                            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            View
+                          </Link>
                           <Link
                             to={`/admin/events/${ev._id}/edit`}
                             className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
