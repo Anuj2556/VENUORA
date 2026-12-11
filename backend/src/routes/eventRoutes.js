@@ -7,6 +7,7 @@ import {
   remove,
   addSeats,
 } from '../controllers/eventController.js';
+import { book } from '../controllers/bookingController.js';
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import { adminMiddleware } from '../middleware/adminMiddleware.js';
 
@@ -14,6 +15,7 @@ const router = Router();
 
 router.get('/', list);
 router.get('/:id', getOne);
+router.post('/:id/book', authMiddleware, book);
 
 router.post('/', authMiddleware, adminMiddleware, create);
 router.put('/:id', authMiddleware, adminMiddleware, update);
