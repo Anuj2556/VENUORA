@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Search, SlidersHorizontal, RotateCcw } from 'lucide-react';
+import { Search, SlidersHorizontal, RotateCcw, Sparkles, ArrowUpRight } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
 import { toApiDateParam } from '../utils/formatters.js';
 import EventCard from '../components/EventCard.jsx';
@@ -79,17 +79,24 @@ export default function EventsDashboardPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <section className="rounded-3xl bg-gradient-to-r from-brand-navy via-brand-navy-800 to-brand-navy-700 px-6 py-10 text-white shadow-md sm:px-10">
-        <span className="inline-block rounded-full bg-brand-coral-500/20 px-3 py-1 text-xs font-semibold tracking-wide text-brand-coral-300 ring-1 ring-brand-coral-400/30">
-          Live Ticketing Platform
-        </span>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          Discover Upcoming Events on Venuora<span className="text-brand-coral-500">.</span>
-        </h1>
-        <p className="mt-2 max-w-2xl text-brand-navy-200">
-          Browse live concerts, developer conferences, and hands-on workshops. Instant seat
-          confirmation with zero overselling.
-        </p>
+      <section className="relative isolate mx-auto max-w-5xl overflow-hidden rounded-[24px] bg-brand-navy-900 px-6 py-7 text-white shadow-lg sm:px-9 sm:py-8">
+        <div aria-hidden="true" className="absolute -right-10 -top-12 h-48 w-48 rounded-full border-[24px] border-brand-coral-500/15" />
+        <div aria-hidden="true" className="absolute bottom-0 right-20 h-32 w-32 rounded-full bg-brand-coral-500/10 blur-2xl" />
+        <div className="relative max-w-3xl">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold tracking-wide text-brand-coral-200">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            GOOD PLANS START HERE
+          </span>
+          <h1 className="mt-4 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            Make room for a night worth remembering<span className="text-brand-coral-400">.</span>
+          </h1>
+          <p className="mt-3 max-w-xl text-base text-white/70 sm:text-lg">
+            Find your next concert, comedy night, or creative escape. Pick a plan and we will save you a seat.
+          </p>
+          <a href="#event-list" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-coral-400 px-5 text-sm font-semibold text-brand-navy-900 transition hover:bg-brand-coral-300">
+            Explore what&apos;s on <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
       </section>
 
       <form
@@ -190,7 +197,7 @@ export default function EventsDashboardPage() {
         </div>
       </form>
 
-      <section className="mt-8">
+      <section id="event-list" className="mt-8">
         {loading && (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((item) => (

@@ -41,3 +41,12 @@ export function validateRegisterInput(body) {
 export function validateLoginInput(body) {
   return parseWithSchema(loginSchema, body);
 }
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string({ required_error: 'Current password is required.' }).min(1, 'Current password is required.'),
+  newPassword: z.string({ required_error: 'New password is required.' }).min(6, 'New password must be at least 6 characters long.'),
+});
+
+export function validateChangePasswordInput(body) {
+  return parseWithSchema(changePasswordSchema, body);
+}

@@ -78,3 +78,23 @@ export async function getCurrentUser(userId) {
   }
   return formatUser(user);
 }
+
+/** Verify the current password before replacing it for any authenticated account. */
+export async function changeUserPassword(userId, { currentPassword, newPassword }) {
+  const user = await User.findById(userId).select('+password');
+  if (!user) {
+    throw new ApiError(401, 'User account not found.');
+  }
+
+  const isMatch = await user.comparePassword(currentPassword);
+  if (!isMatch) {
+    throw new ApiError(401, 'Current password is incorrect.');
+  }
+  if (currentPassword === newPassword) {
+    throw new ApiError(400, 'Choose a new password that differs from your current one.');
+  }
+
+  user.password = newPassword;
+  await user.save();
+  return { message: 'Password updated successfully.' };
+}
