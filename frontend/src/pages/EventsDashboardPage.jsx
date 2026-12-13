@@ -88,7 +88,7 @@ export default function EventsDashboardPage() {
             GOOD PLANS START HERE
           </span>
           <h1 className="mt-4 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-            Make room for a night worth remembering<span className="text-brand-coral-400">.</span>
+            <span className="sr-only">Venuora </span>Make room for a night worth remembering<span className="text-brand-coral-400">.</span>
           </h1>
           <p className="mt-3 max-w-xl text-base text-white/70 sm:text-lg">
             Find your next concert, comedy night, or creative escape. Pick a plan and we will save you a seat.
@@ -245,3 +245,4 @@ export default function EventsDashboardPage() {
     </div>
   );
 }
+

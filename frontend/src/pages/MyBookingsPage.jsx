@@ -10,7 +10,7 @@ const FILTERS = [
   { id: 'all', label: 'All tickets' },
   { id: 'upcoming', label: 'Upcoming' },
   { id: 'past', label: 'Past events' },
-  { id: 'cancelled', label: 'Cancelled' },
+  { id: 'cancelled', label: 'Cancelled tickets' },
 ];
 
 export default function MyBookingsPage() {
@@ -148,3 +148,4 @@ export default function MyBookingsPage() {
     </div>
   );
 }
+
