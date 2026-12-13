@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, CalendarDays } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
 import { formatDisplayDateTime, parseDisplayDate } from '../utils/formatters.js';
 import CustomSelect from '../components/CustomSelect.jsx';
@@ -142,7 +142,7 @@ export default function EventFormPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
       <Link
         to="/admin"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-brand-navy"
@@ -151,15 +151,15 @@ export default function EventFormPage() {
         Back to Admin Dashboard
       </Link>
 
-      <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <h1 className="text-2xl font-bold text-brand-navy">
-          {isEditing ? 'Edit Event' : 'Create New Event'}
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          {isEditing
-            ? 'Update event schedule, venue, or pricing. Use Add Seats on the dashboard to increase capacity.'
-            : 'Publish an upcoming event with pricing and initial seat capacity.'}
-        </p>
+      <div className="mt-6 rounded-2xl border border-brand-navy-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="flex items-start gap-4">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-coral-50 text-brand-coral-700"><CalendarDays className="h-6 w-6" aria-hidden="true" /></span>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[.16em] text-brand-coral-700">{isEditing ? 'Event editor' : 'Event setup'}</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-brand-navy">{isEditing ? 'Edit Event' : 'Create New Event'}</h1>
+            <p className="mt-1 text-sm text-brand-navy-600">{isEditing ? 'Update the event details and ticket information.' : 'Add the details guests need to find and book your event.'}</p>
+          </div>
+        </div>
 
         {error && (
           <div
@@ -170,7 +170,9 @@ export default function EventFormPage() {
           </div>
         )}
 
-        <form noValidate onSubmit={handleSubmit} className="mt-6 space-y-5">
+        <form noValidate onSubmit={handleSubmit} className="mt-7 space-y-6">
+          <section className="space-y-4">
+            <div className="border-b border-brand-navy-100 pb-2"><h2 className="text-sm font-bold uppercase tracking-wide text-brand-navy-700">Event details</h2><p className="mt-0.5 text-xs text-brand-navy-500">Name your event and choose where it belongs.</p></div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="eventCode" className="block text-sm font-medium text-slate-700">
@@ -227,6 +229,10 @@ export default function EventFormPage() {
             />
           </div>
 
+          </section>
+
+          <section className="space-y-4">
+          <div className="border-b border-brand-navy-100 pb-2"><h2 className="text-sm font-bold uppercase tracking-wide text-brand-navy-700">Schedule and tickets</h2><p className="mt-0.5 text-xs text-brand-navy-500">Set when it happens, the ticket price, and the initial capacity.</p></div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             <div>
               <CustomDateInput
@@ -272,6 +278,10 @@ export default function EventFormPage() {
             </div>
           </div>
 
+          </section>
+
+          <section className="space-y-4">
+            <div className="border-b border-brand-navy-100 pb-2"><h2 className="text-sm font-bold uppercase tracking-wide text-brand-navy-700">Event description</h2><p className="mt-0.5 text-xs text-brand-navy-500">Share highlights, speakers, or entry details.</p></div>
           <div>
             <label htmlFor="description" className="block text-sm font-medium text-slate-700">
               Description (optional)
@@ -286,17 +296,19 @@ export default function EventFormPage() {
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
+          </section>
+
+          <div className="flex flex-col-reverse justify-end gap-3 border-t border-brand-navy-100 pt-5 sm:flex-row">
             <Link
               to="/admin"
-              className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-brand-navy-200 px-5 py-2.5 text-sm font-semibold text-brand-navy-700 hover:bg-brand-navy-50"
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-brand-coral-500 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-coral-600 disabled:opacity-60"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand-coral-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-coral-700 disabled:opacity-60"
             >
               {submitting
                 ? isEditing
