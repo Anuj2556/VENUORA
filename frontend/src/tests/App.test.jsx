@@ -19,8 +19,8 @@ describe('App', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders the Venuora branding heading', async () => {
+  it('renders the Venuora home link', async () => {
     render(<App />);
-    expect(await screen.findByRole('heading', { name: /venuora/i })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /venuora/i })).toHaveAttribute('href', '/');
   });
 });
