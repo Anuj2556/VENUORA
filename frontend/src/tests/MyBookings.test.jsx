@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
@@ -102,7 +102,8 @@ describe('MyBookingsPage', () => {
     await user.click(screen.getByRole('button', { name: /confirm cancellation/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/^cancelled$/i)).toBeInTheDocument();
+      const booking = screen.getByText('Venuora Rock Night').closest('article');
+      expect(within(booking).getByText(/^cancelled$/i)).toBeInTheDocument();
     });
     expect(screen.getByText(/booking cancelled and seats restored/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument();

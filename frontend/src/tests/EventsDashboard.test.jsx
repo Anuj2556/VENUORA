@@ -63,7 +63,7 @@ describe('EventsDashboardPage', () => {
 
     expect(await screen.findByText('Venuora Rock Fest')).toBeInTheDocument();
     expect(screen.getByText('React Architecture Workshop')).toBeInTheDocument();
-    expect(screen.getByText(/42 seats left/i)).toBeInTheDocument();
+    expect(screen.getByText(/^42 left$/i)).toBeInTheDocument();
     expect(screen.getByText(/sold out/i)).toBeInTheDocument();
 
     await user.type(screen.getByPlaceholderText(/search by event name or venue/i), 'Mumbai');
