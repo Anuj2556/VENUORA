@@ -31,3 +31,9 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+
+/prompts
+*.txt
+
+MY_AI_USAGE.md
