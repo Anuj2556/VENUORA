@@ -15,6 +15,7 @@ Venuora is a full-stack event ticket booking app. Visitors can discover events, 
 
 - [Features](#features)
 - [Technology](#technology)
+- [Architecture](#architecture)
 - [Run locally](#run-locally)
 - [Environment variables](#environment-variables)
 - [Create an administrator](#create-an-administrator)
@@ -50,6 +51,10 @@ The API uses role-based authorization. Administrator accounts cannot book ticket
 - **Authentication:** JSON Web Tokens and bcrypt password hashing
 - **Validation and security:** Zod, Helmet, and CORS
 - **Tests:** Vitest, Testing Library, and Supertest
+
+## Architecture
+
+[![Architecture diagram of anuj2556/venuora](https://gitdiagram.com/anuj2556/venuora/diagram.png)](https://gitdiagram.com/anuj2556/venuora?utm_source=readme&utm_medium=picture)
 
 ## Run locally
 
