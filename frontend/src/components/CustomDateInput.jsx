@@ -75,7 +75,7 @@ export default function CustomDateInput({
   onChange,
   includeTime = false,
   placeholder,
-  labelClassName = 'block text-xs font-semibold uppercase text-brand-navy-500',
+  labelClassName = 'block text-xs font-semibold uppercase text-muted',
 }) {
   const [open, setOpen] = useState(false);
   const [timeOpen, setTimeOpen] = useState(false);
@@ -194,7 +194,7 @@ export default function CustomDateInput({
           value={value}
           onChange={(e) => onChange(formatTypedDateInput(e.target.value, value, includeTime))}
           placeholder={placeholder || (includeTime ? 'DD/MM/YYYY hh:mm AM/PM' : 'DD/MM/YYYY')}
-          className="w-full rounded-xl border border-brand-navy-200 bg-white py-2 pl-3.5 pr-10 text-sm text-brand-navy transition focus:border-brand-coral-500 focus:outline-none focus:ring-2 focus:ring-brand-coral-500/20"
+          className="w-full rounded-xl border border-border bg-card py-2 pl-3.5 pr-10 text-sm text-foreground transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25"
         />
         <button
           type="button"
@@ -205,7 +205,7 @@ export default function CustomDateInput({
               return !prev;
             });
           }}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-brand-coral-500 transition hover:bg-brand-coral-50 hover:shadow-[0_0_10px_rgba(255,114,94,0.35)]"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-primary transition hover:bg-primary/10"
         >
           <Calendar className="h-4 w-4" />
         </button>
@@ -215,31 +215,31 @@ export default function CustomDateInput({
         <div
           role="dialog"
           aria-label="Choose date"
-          className="absolute left-0 z-40 mt-2 w-72 rounded-2xl border border-brand-coral-100 bg-white p-4 shadow-xl ring-1 ring-brand-navy/5"
+          className="absolute left-0 z-40 mt-2 w-72 rounded-2xl border border-border bg-card p-4 shadow-xl"
         >
           <div className="flex items-center justify-between">
             <button
               type="button"
               aria-label="Previous month"
               onClick={goPrevMonth}
-              className="rounded-xl p-1.5 text-brand-navy-600 transition hover:bg-brand-coral-50 hover:text-brand-coral-700"
+              className="rounded-xl p-1.5 text-muted transition hover:bg-primary/10 hover:text-primary"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="text-sm font-bold text-brand-navy">
+            <span className="text-sm font-bold text-foreground">
               {MONTHS[viewMonth]} {viewYear}
             </span>
             <button
               type="button"
               aria-label="Next month"
               onClick={goNextMonth}
-              className="rounded-xl p-1.5 text-brand-navy-600 transition hover:bg-brand-coral-50 hover:text-brand-coral-700"
+              className="rounded-xl p-1.5 text-muted transition hover:bg-primary/10 hover:text-primary"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="mt-3 grid grid-cols-7 gap-1 text-center text-xs font-semibold text-brand-navy-400">
+          <div className="mt-3 grid grid-cols-7 gap-1 text-center text-xs font-semibold text-muted">
             {WEEKDAYS.map((wd) => (
               <span key={wd} className="py-1">
                 {wd}
@@ -266,8 +266,8 @@ export default function CustomDateInput({
                   onClick={() => handleSelectDay(day)}
                   className={`h-8 w-8 mx-auto flex items-center justify-center rounded-xl text-xs font-medium transition-all duration-150 ${
                     isSelected
-                      ? 'bg-brand-coral-500 font-bold text-white shadow-[0_0_14px_rgba(255,114,94,0.65)]'
-                      : 'text-brand-navy-700 hover:bg-brand-coral-50 hover:text-brand-coral-700 hover:shadow-[0_0_12px_rgba(255,114,94,0.5)]'
+                      ? 'bg-primary font-bold text-white shadow-[0_0_14px_rgba(255,114,94,0.65)]'
+                      : 'text-foreground hover:bg-primary/15 hover:text-primary hover:shadow-[0_0_12px_rgba(255,114,94,0.5)]'
                   }`}
                 >
                   {day}
@@ -277,26 +277,26 @@ export default function CustomDateInput({
           </div>
 
           {includeTime && (
-            <div className="mt-3 border-t border-brand-navy-100 pt-3">
+            <div className="mt-3 border-t border-border pt-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-brand-navy-600">Time</span>
+                <span className="text-xs font-semibold text-muted">Time</span>
                 <button
                   type="button"
                   aria-label="Select time"
                   aria-expanded={timeOpen}
                   onClick={() => setTimeOpen((prev) => !prev)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border bg-white px-3 py-1.5 text-xs font-semibold text-brand-navy transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition ${
                     timeOpen
-                      ? 'border-brand-coral-500 ring-2 ring-brand-coral-500/20'
-                      : 'border-brand-navy-200 hover:border-brand-coral-300'
+                      ? 'border-primary ring-2 ring-primary/20'
+                      : 'border-border hover:border-primary/50'
                   }`}
                 >
-                  <Clock className="h-3.5 w-3.5 text-brand-coral-500" />
+                  <Clock className="h-3.5 w-3.5 text-primary" />
                   <span>
                     {hour12}:{minuteStr} {period}
                   </span>
                   <ChevronDown
-                    className={`h-3.5 w-3.5 text-brand-coral-500 transition-transform ${
+                    className={`h-3.5 w-3.5 text-primary transition-transform ${
                       timeOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -304,9 +304,9 @@ export default function CustomDateInput({
               </div>
 
               {timeOpen && (
-                <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-2xl border border-brand-coral-100 bg-brand-navy-50/40 p-2.5">
+                <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-2xl border border-border bg-secondary/50 p-2.5">
                   <div>
-                    <p className="mb-1.5 text-center text-[11px] font-semibold uppercase text-brand-navy-500">
+                    <p className="mb-1.5 text-center text-[11px] font-semibold uppercase text-muted">
                       Hour
                     </p>
                     <div className="flex max-h-36 flex-col gap-1 overflow-y-auto pr-0.5">
@@ -320,8 +320,8 @@ export default function CustomDateInput({
                             onClick={() => applyTimeParts(hr, minuteStr, period)}
                             className={`rounded-lg py-1 text-xs font-medium transition ${
                               isSelected
-                                ? 'bg-brand-coral-500 font-bold text-white shadow-[0_0_10px_rgba(255,114,94,0.55)]'
-                                : 'text-brand-navy-700 hover:bg-brand-coral-50 hover:text-brand-coral-700 hover:shadow-[0_0_10px_rgba(255,114,94,0.4)]'
+                                ? 'bg-primary font-bold text-white shadow-[0_0_10px_rgba(255,114,94,0.55)]'
+                                : 'text-foreground hover:bg-primary/15 hover:text-primary'
                             }`}
                           >
                             {hr}
@@ -332,7 +332,7 @@ export default function CustomDateInput({
                   </div>
 
                   <div>
-                    <p className="mb-1.5 text-center text-[11px] font-semibold uppercase text-brand-navy-500">
+                    <p className="mb-1.5 text-center text-[11px] font-semibold uppercase text-muted">
                       Min
                     </p>
                     <div className="flex max-h-36 flex-col gap-1 overflow-y-auto pr-0.5">
@@ -346,8 +346,8 @@ export default function CustomDateInput({
                             onClick={() => applyTimeParts(hour12, min, period)}
                             className={`rounded-lg py-1 text-xs font-medium transition ${
                               isSelected
-                                ? 'bg-brand-coral-500 font-bold text-white shadow-[0_0_10px_rgba(255,114,94,0.55)]'
-                                : 'text-brand-navy-700 hover:bg-brand-coral-50 hover:text-brand-coral-700 hover:shadow-[0_0_10px_rgba(255,114,94,0.4)]'
+                                ? 'bg-primary font-bold text-white shadow-[0_0_10px_rgba(255,114,94,0.55)]'
+                                : 'text-foreground hover:bg-primary/15 hover:text-primary'
                             }`}
                           >
                             {min}
@@ -358,7 +358,7 @@ export default function CustomDateInput({
                   </div>
 
                   <div>
-                    <p className="mb-1.5 text-center text-[11px] font-semibold uppercase text-brand-navy-500">
+                    <p className="mb-1.5 text-center text-[11px] font-semibold uppercase text-muted">
                       AM/PM
                     </p>
                     <div className="flex flex-col gap-1.5">
@@ -372,8 +372,8 @@ export default function CustomDateInput({
                             onClick={() => applyTimeParts(hour12, minuteStr, p)}
                             className={`rounded-lg py-2 text-xs font-semibold transition ${
                               isSelected
-                                ? 'bg-brand-coral-500 font-bold text-white shadow-[0_0_10px_rgba(255,114,94,0.55)]'
-                                : 'text-brand-navy-700 hover:bg-brand-coral-50 hover:text-brand-coral-700 hover:shadow-[0_0_10px_rgba(255,114,94,0.4)]'
+                                ? 'bg-primary font-bold text-white shadow-[0_0_10px_rgba(255,114,94,0.55)]'
+                                : 'text-foreground hover:bg-primary/15 hover:text-primary'
                             }`}
                           >
                             {p}
@@ -387,11 +387,11 @@ export default function CustomDateInput({
             </div>
           )}
 
-          <div className="mt-3 flex items-center justify-between border-t border-brand-navy-100 pt-2.5 text-xs">
+          <div className="mt-3 flex items-center justify-between border-t border-border pt-2.5 text-xs">
             <button
               type="button"
               onClick={selectToday}
-              className="rounded-lg px-2.5 py-1 font-semibold text-brand-coral-600 hover:bg-brand-coral-50"
+              className="rounded-lg px-2.5 py-1 font-semibold text-primary hover:bg-primary/10"
             >
               Today
             </button>
@@ -403,7 +403,7 @@ export default function CustomDateInput({
                   setOpen(false);
                   setTimeOpen(false);
                 }}
-                className="rounded-lg px-2.5 py-1 font-medium text-brand-navy-500 hover:bg-brand-navy-100"
+                className="rounded-lg px-2.5 py-1 font-medium text-muted hover:bg-secondary"
               >
                 Clear
               </button>
@@ -414,7 +414,7 @@ export default function CustomDateInput({
                     setOpen(false);
                     setTimeOpen(false);
                   }}
-                  className="rounded-lg bg-brand-coral-500 px-2.5 py-1 font-semibold text-white hover:bg-brand-coral-600"
+                  className="rounded-lg bg-primary px-2.5 py-1 font-semibold text-white hover:opacity-90"
                 >
                   Done
                 </button>

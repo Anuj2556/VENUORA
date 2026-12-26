@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarDays } from 'lucide-react';
-import { apiRequest } from '../api/client.js';
+import { ArrowLeft } from 'lucide-react';
+import { createEventApi, getEventByIdApi, updateEventApi } from '../api/eventsApi.js';
 import { formatDisplayDateTime, parseDisplayDate } from '../utils/formatters.js';
 import CustomSelect from '../components/CustomSelect.jsx';
 import CustomDateInput from '../components/CustomDateInput.jsx';
 
 const CATEGORY_OPTIONS = [
-  { value: 'Concert', label: 'Concert' },
-  { value: 'Conference', label: 'Conference' },
-  { value: 'Workshop', label: 'Workshop' },
-  { value: 'Entertainment', label: 'Entertainment' },
+  { value: 'Music', label: 'Music' },
+  { value: 'Comedy', label: 'Comedy' },
   { value: 'Sports', label: 'Sports' },
+  { value: 'Workshops', label: 'Workshops' },
+  { value: 'Nightlife', label: 'Nightlife' },
+  { value: 'Theatre', label: 'Theatre' },
+  { value: 'Conference', label: 'Conference' },
+  { value: 'Concert', label: 'Concert' },
+  { value: 'Workshop', label: 'Workshop' },
 ];
 
 export default function EventFormPage() {
@@ -40,7 +44,7 @@ export default function EventFormPage() {
     async function loadEvent() {
       setLoading(true);
       try {
-        const data = await apiRequest(`/events/${id}`);
+        const data = await getEventByIdApi(id);
         if (active && data.event) {
           setForm({
             eventCode: data.event.eventCode || '',
@@ -121,10 +125,11 @@ export default function EventFormPage() {
 
     setSubmitting(true);
     try {
-      await apiRequest(isEditing ? `/events/${id}` : '/events', {
-        method: isEditing ? 'PUT' : 'POST',
-        body: payload,
-      });
+      if (isEditing) {
+        await updateEventApi(id, payload);
+      } else {
+        await createEventApi(payload);
+      }
       navigate('/admin');
     } catch (err) {
       setError(err.message);
@@ -135,47 +140,45 @@ export default function EventFormPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12 text-center text-slate-500">
+      <div className="mx-auto max-w-3xl px-4 py-12 text-center text-muted">
         Loading event details...
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
       <Link
         to="/admin"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-brand-navy"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-foreground"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to Admin Dashboard
       </Link>
 
-      <div className="mt-6 rounded-2xl border border-brand-navy-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex items-start gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-coral-50 text-brand-coral-700"><CalendarDays className="h-6 w-6" aria-hidden="true" /></span>
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[.16em] text-brand-coral-700">{isEditing ? 'Event editor' : 'Event setup'}</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-brand-navy">{isEditing ? 'Edit Event' : 'Create New Event'}</h1>
-            <p className="mt-1 text-sm text-brand-navy-600">{isEditing ? 'Update the event details and ticket information.' : 'Add the details guests need to find and book your event.'}</p>
-          </div>
-        </div>
+      <div className="mt-6 rounded-3xl border border-border bg-card p-6 shadow-brand sm:p-8">
+        <h1 className="font-display text-2xl font-bold text-foreground">
+          {isEditing ? 'Edit Event' : 'Create New Event'}
+        </h1>
+        <p className="mt-1 text-sm text-muted">
+          {isEditing
+            ? 'Update event schedule, venue, or pricing. Use Add Seats on the dashboard to increase capacity.'
+            : 'Publish an upcoming event with pricing and initial seat capacity.'}
+        </p>
 
         {error && (
           <div
             role="alert"
-            className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+            className="mt-5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 dark:text-rose-300"
           >
             {error}
           </div>
         )}
 
-        <form noValidate onSubmit={handleSubmit} className="mt-7 space-y-6">
-          <section className="space-y-4">
-            <div className="border-b border-brand-navy-100 pb-2"><h2 className="text-sm font-bold uppercase tracking-wide text-brand-navy-700">Event details</h2><p className="mt-0.5 text-xs text-brand-navy-500">Name your event and choose where it belongs.</p></div>
+        <form noValidate onSubmit={handleSubmit} className="mt-6 space-y-5">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
-              <label htmlFor="eventCode" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="eventCode" className="block text-sm font-medium text-foreground">
                 Event Code
               </label>
               <input
@@ -184,7 +187,7 @@ export default function EventFormPage() {
                 value={form.eventCode}
                 onChange={(e) => setForm({ ...form, eventCode: e.target.value })}
                 placeholder="EVT-2026-01"
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase focus:border-brand-coral-500 focus:outline-none focus:ring-2 focus:ring-brand-coral-500/20"
+                className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm uppercase text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25"
               />
             </div>
 
@@ -196,13 +199,13 @@ export default function EventFormPage() {
                 onChange={(val) => setForm({ ...form, category: val })}
                 options={CATEGORY_OPTIONS}
                 placeholder="Select category"
-                labelClassName="block text-sm font-medium text-slate-700"
+                labelClassName="block text-sm font-medium text-foreground"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="name" className="block text-sm font-medium text-foreground">
               Event Name
             </label>
             <input
@@ -210,29 +213,25 @@ export default function EventFormPage() {
               type="text"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Venuora Tech Summit 2026"
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-coral-500 focus:outline-none focus:ring-2 focus:ring-brand-coral-500/20"
+              placeholder="Venuora Acoustic Courtyard"
+              className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25"
             />
           </div>
 
           <div>
-            <label htmlFor="venue" className="block text-sm font-medium text-slate-700">
-              Venue
+            <label htmlFor="venue" className="block text-sm font-medium text-foreground">
+              Venue & City
             </label>
             <input
               id="venue"
               type="text"
               value={form.venue}
               onChange={(e) => setForm({ ...form, venue: e.target.value })}
-              placeholder="Bengaluru Convention Center"
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-coral-500 focus:outline-none focus:ring-2 focus:ring-brand-coral-500/20"
+              placeholder="Phoenix Courtyard, Mumbai"
+              className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25"
             />
           </div>
 
-          </section>
-
-          <section className="space-y-4">
-          <div className="border-b border-brand-navy-100 pb-2"><h2 className="text-sm font-bold uppercase tracking-wide text-brand-navy-700">Schedule and tickets</h2><p className="mt-0.5 text-xs text-brand-navy-500">Set when it happens, the ticket price, and the initial capacity.</p></div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             <div>
               <CustomDateInput
@@ -241,12 +240,12 @@ export default function EventFormPage() {
                 includeTime
                 value={form.date}
                 onChange={(val) => setForm({ ...form, date: val })}
-                labelClassName="block text-sm font-medium text-slate-700"
+                labelClassName="block text-sm font-medium text-foreground"
               />
             </div>
 
             <div>
-              <label htmlFor="ticketPrice" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="ticketPrice" className="block text-sm font-medium text-foreground">
                 Ticket Price (INR)
               </label>
               <input
@@ -256,12 +255,12 @@ export default function EventFormPage() {
                 value={form.ticketPrice}
                 onChange={(e) => setForm({ ...form, ticketPrice: e.target.value })}
                 placeholder="999"
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-coral-500 focus:outline-none focus:ring-2 focus:ring-brand-coral-500/20"
+                className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25"
               />
             </div>
 
             <div>
-              <label htmlFor="totalSeats" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="totalSeats" className="block text-sm font-medium text-foreground">
                 Total Seats
               </label>
               <input
@@ -273,17 +272,13 @@ export default function EventFormPage() {
                 value={form.totalSeats}
                 onChange={(e) => setForm({ ...form, totalSeats: e.target.value })}
                 placeholder="100"
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-coral-500 focus:outline-none focus:ring-2 focus:ring-brand-coral-500/20 disabled:bg-slate-100"
+                className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 disabled:bg-secondary"
               />
             </div>
           </div>
 
-          </section>
-
-          <section className="space-y-4">
-            <div className="border-b border-brand-navy-100 pb-2"><h2 className="text-sm font-bold uppercase tracking-wide text-brand-navy-700">Event description</h2><p className="mt-0.5 text-xs text-brand-navy-500">Share highlights, speakers, or entry details.</p></div>
           <div>
-            <label htmlFor="description" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="description" className="block text-sm font-medium text-foreground">
               Description (optional)
             </label>
             <textarea
@@ -291,24 +286,22 @@ export default function EventFormPage() {
               rows="3"
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              placeholder="Highlights, speakers, or entry guidelines..."
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-coral-500 focus:outline-none focus:ring-2 focus:ring-brand-coral-500/20"
+              placeholder="Highlights, lineup, or entry guidelines..."
+              className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25"
             />
           </div>
 
-          </section>
-
-          <div className="flex flex-col-reverse justify-end gap-3 border-t border-brand-navy-100 pt-5 sm:flex-row">
+          <div className="flex justify-end gap-3 pt-2">
             <Link
               to="/admin"
-              className="inline-flex min-h-11 items-center justify-center rounded-full border border-brand-navy-200 px-5 py-2.5 text-sm font-semibold text-brand-navy-700 hover:bg-brand-navy-50"
+              className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-secondary"
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand-coral-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-coral-700 disabled:opacity-60"
+              className="rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-60"
             >
               {submitting
                 ? isEditing

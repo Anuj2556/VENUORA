@@ -21,6 +21,8 @@ describe('App', () => {
 
   it('renders the Venuora home link', async () => {
     render(<App />);
-    expect(await screen.findByRole('link', { name: /venuora/i })).toHaveAttribute('href', '/');
+    const links = await screen.findAllByRole('link', { name: /venuora/i });
+    expect(links.length).toBeGreaterThanOrEqual(1);
+    expect(links[0]).toHaveAttribute('href', '/');
   });
 });

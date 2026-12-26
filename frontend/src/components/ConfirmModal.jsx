@@ -30,19 +30,19 @@ export default function ConfirmModal({
 
   const confirmClasses =
     variant === 'danger'
-      ? 'bg-brand-coral-600 hover:bg-brand-coral-700 focus:ring-brand-coral-500/30'
-      : 'bg-brand-coral-500 hover:bg-brand-coral-600 focus:ring-brand-coral-500/30';
+      ? 'bg-rose-600 hover:bg-rose-700 focus:ring-rose-500/30'
+      : 'bg-primary hover:opacity-90 focus:ring-primary/30';
 
   return (
     <div
-      className="confirm-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-brand-navy/50 p-4 backdrop-blur-sm"
+      className="confirm-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
     >
-      <div className="w-full max-w-md rounded-2xl border border-brand-coral-100 bg-white p-6 shadow-2xl">
+      <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
-          <h2 id="confirm-modal-title" className="text-lg font-bold text-brand-navy">
+          <h2 id="confirm-modal-title" className="font-display text-lg font-bold text-foreground">
             {title}
           </h2>
           <button
@@ -50,20 +50,20 @@ export default function ConfirmModal({
             aria-label="Close modal"
             disabled={loading}
             onClick={onCancel}
-            className="rounded-xl p-1 text-brand-navy-400 hover:bg-brand-navy-100 hover:text-brand-navy-600"
+            className="rounded-xl p-1 text-muted hover:bg-secondary hover:text-foreground"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <p className="mt-2 text-sm leading-relaxed text-brand-navy-600">{message}</p>
+        <p className="mt-2 text-sm leading-relaxed text-muted">{message}</p>
 
         <div className="mt-6 flex justify-end gap-3">
           <button
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="rounded-xl border border-brand-navy-200 px-4 py-2 text-sm font-medium text-brand-navy-700 transition hover:bg-brand-navy-50"
+            className="rounded-xl border border-border px-4 py-2 text-sm font-medium text-foreground transition hover:bg-secondary"
           >
             {cancelLabel}
           </button>
@@ -80,4 +80,3 @@ export default function ConfirmModal({
     </div>
   );
 }
-

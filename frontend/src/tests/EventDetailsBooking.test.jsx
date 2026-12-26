@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext.jsx';
+import { ThemeProvider } from '../context/ThemeContext.jsx';
 import EventDetailsPage from '../pages/EventDetailsPage.jsx';
-import CheckoutPage from '../pages/CheckoutPage.jsx';
 
 describe('EventDetailsPage & Booking Widget', () => {
   beforeEach(() => {
@@ -16,17 +16,18 @@ describe('EventDetailsPage & Booking Widget', () => {
   function renderDetails() {
     return render(
       <MemoryRouter initialEntries={['/events/e1']}>
-        <AuthProvider>
-          <Routes>
-            <Route path="/events/:id" element={<EventDetailsPage />} />
-            <Route path="/events/:id/checkout" element={<CheckoutPage />} />
-          </Routes>
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <Routes>
+              <Route path="/events/:id" element={<EventDetailsPage />} />
+            </Routes>
+          </AuthProvider>
+        </ThemeProvider>
       </MemoryRouter>,
     );
   }
 
-  it('calculates total price live and navigates to mock payment checkout to confirm booking', async () => {
+  it('calculates total price live and confirms booking inside BookingModal', async () => {
     const user = userEvent.setup();
     const futureDate = new Date(Date.now() + 86400000 * 4).toISOString();
 
@@ -89,13 +90,14 @@ describe('EventDetailsPage & Booking Widget', () => {
 
     await user.click(screen.getByRole('button', { name: /book tickets/i }));
 
-    expect(await screen.findByRole('heading', { name: /checkout/i })).toBeInTheDocument();
-    await user.type(screen.getByLabelText(/upi id/i), 'alice@upi');
-    await user.click(screen.getByRole('button', { name: /pay/i }));
+    expect(await screen.findByRole('heading', { name: /confirm your seats/i })).toBeInTheDocument();
+    expect(screen.getByTestId('modal-total-price')).toHaveTextContent('1,500');
+    await user.click(screen.getByRole('button', { name: /confirm booking/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/payment successful & booking confirmed/i)).toBeInTheDocument();
+      expect(screen.getByText(/booking confirmed by server!/i)).toBeInTheDocument();
     });
+    expect(screen.getByText(/no real payment was taken/i)).toBeInTheDocument();
   });
 
   it('disables booking when event is sold out', async () => {

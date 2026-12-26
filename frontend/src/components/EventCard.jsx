@@ -1,57 +1,95 @@
-import { CalendarDays, MapPin, Ticket, Music2, Trophy, Presentation, PartyPopper, Sparkles } from 'lucide-react';
+import { Calendar, Heart, MapPin, Ticket } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { formatCurrency, formatEventDate } from '../utils/formatters.js';
+import { toEventViewModel } from '../api/eventAdapter.js';
 import StatusBadge from './StatusBadge.jsx';
 
-const CATEGORY_ART = {
-  concert: { icon: Music2, tone: 'bg-[#eed3c7]', ink: 'text-[#7c3d2d]', label: 'LIVE MUSIC' },
-  sports: { icon: Trophy, tone: 'bg-[#eee1bd]', ink: 'text-[#6c5527]', label: 'GAME DAY' },
-  workshop: { icon: Sparkles, tone: 'bg-[#dce4d5]', ink: 'text-[#40543b]', label: 'MAKE SOMETHING' },
-  conference: { icon: Presentation, tone: 'bg-[#e7ded2]', ink: 'text-[#554537]', label: 'IDEAS & PEOPLE' },
-  entertainment: { icon: PartyPopper, tone: 'bg-[#f1ddd0]', ink: 'text-[#784c35]', label: 'A NIGHT OUT' },
-};
-
-export default function EventCard({ event }) {
-  const isSoldOut = event.availableSeats === 0;
-  const art = CATEGORY_ART[event.category?.toLowerCase()] || CATEGORY_ART.entertainment;
-  const CategoryIcon = art.icon;
+export default function EventCard({
+  event,
+  isSaved = false,
+  onToggleSave,
+  showSaveButton = true,
+  className = '',
+}) {
+  const vm = toEventViewModel(event);
 
   return (
-    <article className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-brand-navy-200 bg-white transition duration-200 hover:-translate-y-1">
-      <div className={`relative flex min-h-40 items-end overflow-hidden ${art.tone} p-5`}>
-        <div aria-hidden="true" className="absolute -right-4 -top-12 h-40 w-40 rounded-full border-[22px] border-white/25" />
-        <div aria-hidden="true" className="absolute right-10 top-7 h-16 w-16 rounded-full border border-white/30" />
-        <CategoryIcon className={`absolute right-8 top-8 h-12 w-12 ${art.ink} opacity-80 transition duration-300 group-hover:rotate-[-8deg] group-hover:scale-110`} strokeWidth={1.4} aria-hidden="true" />
-        <div className="relative flex w-full items-end justify-between gap-3">
-          <span className={`inline-flex items-center rounded-full bg-white/70 px-3 py-1 text-[10px] font-bold tracking-[.14em] ${art.ink}`}>{art.label}</span>
-          <span className="rounded-full bg-white/75 px-2.5 py-1 text-[11px] font-mono font-semibold text-brand-navy-700">{event.eventCode}</span>
+    <article
+      className={`group flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card shadow-brand transition duration-200 hover:-translate-y-0.5 ${className}`}
+    >
+      <div>
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-secondary">
+          <img
+            src={vm.image}
+            alt={`${vm.name} (${vm.category})`}
+            loading="lazy"
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          />
+          <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+            <span className="rounded-full border border-border/80 bg-card/95 px-3 py-1 text-xs font-semibold text-foreground shadow-md backdrop-blur-md">
+              {vm.category}
+            </span>
+            {showSaveButton && onToggleSave && (
+              <button
+                type="button"
+                aria-label={isSaved ? `Remove ${vm.name} from saved events` : `Save ${vm.name}`}
+                aria-pressed={isSaved}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onToggleSave(vm._id);
+                }}
+                className={`flex h-9 w-9 items-center justify-center rounded-full border shadow-md backdrop-blur-md transition ${
+                  isSaved
+                    ? 'border-primary bg-primary text-white'
+                    : 'border-border/80 bg-card/95 text-foreground hover:bg-card'
+                }`}
+              >
+                <Heart className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
+              </button>
+            )}
+          </div>
+          <span className="absolute bottom-3 left-3 rounded-lg border border-white/15 bg-neutral-950/85 px-2.5 py-0.5 font-mono text-[11px] font-medium text-white shadow-md backdrop-blur-md">
+            {vm.eventCode}
+          </span>
+        </div>
+
+        <div className="p-5 pb-0">
+          <h2 className="font-display text-lg font-bold tracking-tight text-foreground line-clamp-2">
+            {vm.name}
+          </h2>
+
+          <div className="mt-3 space-y-1.5 text-sm text-muted">
+            <p className="flex items-center gap-2">
+              <Calendar className="h-4 w-4 shrink-0 text-primary" />
+              <span>{vm.formattedDate}</span>
+            </p>
+            <p className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 shrink-0 text-primary" />
+              <span className="truncate">{vm.venue}</span>
+            </p>
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <span className="text-xs font-semibold uppercase tracking-wide text-brand-coral-700">{event.category}</span>
-            <h2 className="mt-1.5 line-clamp-2 text-xl font-bold leading-snug tracking-tight text-brand-navy-900">{event.name}</h2>
+      <div className="p-5 pt-4">
+        <div className="flex items-center justify-between border-t border-border pt-4">
+          <div>
+            <p className="text-xs text-muted">Ticket Price</p>
+            <p className="font-display text-lg font-bold text-foreground">{vm.formattedPrice}</p>
           </div>
-          <StatusBadge variant={isSoldOut ? 'soldout' : 'available'}>
-            {isSoldOut ? 'Sold Out' : `${event.availableSeats} left`}
+
+          <StatusBadge variant={vm.isSoldOut ? 'soldout' : 'available'}>
+            {vm.isSoldOut ? 'Sold Out' : `${vm.availableSeats} seats left`}
           </StatusBadge>
         </div>
 
-        <div className="mt-4 space-y-2 text-sm text-brand-navy-600">
-          <p className="flex items-center gap-2.5"><CalendarDays className="h-4 w-4 shrink-0 text-brand-coral-600" aria-hidden="true" /><span>{formatEventDate(event.date)}</span></p>
-          <p className="flex items-center gap-2.5"><MapPin className="h-4 w-4 shrink-0 text-brand-coral-600" aria-hidden="true" /><span className="truncate">{event.venue}</span></p>
-        </div>
-
-        <div className="mt-auto flex items-end justify-between gap-3 border-t border-brand-navy-100 pt-5">
-          <div><p className="text-xs text-brand-navy-500">Tickets from</p><p className="mt-0.5 text-xl font-bold tracking-tight text-brand-navy-900">{formatCurrency(event.ticketPrice)}</p></div>
-          <Link to={`/events/${event._id}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-navy-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-coral-600">
-            <Ticket className="h-4 w-4" aria-hidden="true" /> Discover
-          </Link>
-        </div>
+        <Link
+          to={`/events/${vm._id}`}
+          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-4 py-2.5 text-sm font-semibold text-background transition hover:bg-primary hover:text-white"
+        >
+          <Ticket className="h-4 w-4" />
+          View & Book
+        </Link>
       </div>
     </article>
   );
 }
-

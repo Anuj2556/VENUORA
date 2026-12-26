@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { env } from '../config/env.js';
@@ -97,4 +98,46 @@ export async function changeUserPassword(userId, { currentPassword, newPassword 
   user.password = newPassword;
   await user.save();
   return { message: 'Password updated successfully.' };
+}
+
+/**
+ * Generate and hash a short-lived password reset token without leaking credentials.
+ * Because email delivery is not configured on this server, reports emailSent: false honestly.
+ */
+export async function requestPasswordReset(email) {
+  const user = await User.findOne({ email });
+  if (user) {
+    const rawToken = crypto.randomBytes(24).toString('hex');
+    user.resetPasswordTokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    user.resetPasswordExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
+    await user.save();
+  }
+
+  return {
+    emailSent: false,
+    message:
+      'Email delivery is not configured on this server. Signed-in users can change their password from Profile settings.',
+  };
+}
+
+/**
+ * Reset a user password using a valid, non-expired reset token.
+ */
+export async function resetPasswordWithToken({ token, newPassword }) {
+  const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+  const user = await User.findOne({
+    resetPasswordTokenHash: tokenHash,
+    resetPasswordExpiresAt: { $gt: new Date() },
+  }).select('+password +resetPasswordTokenHash +resetPasswordExpiresAt');
+
+  if (!user) {
+    throw new ApiError(400, 'Reset token is invalid or has expired.');
+  }
+
+  user.password = newPassword;
+  user.resetPasswordTokenHash = undefined;
+  user.resetPasswordExpiresAt = undefined;
+  await user.save();
+
+  return { message: 'Password reset successful. You can now sign in with your new password.' };
 }

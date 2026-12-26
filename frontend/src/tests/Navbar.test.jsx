@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext.jsx';
+import { ThemeProvider } from '../context/ThemeContext.jsx';
 import Navbar from '../components/Navbar.jsx';
 
 describe('Navbar', () => {
@@ -14,9 +15,11 @@ describe('Navbar', () => {
   it('hides Events navigation links when logged out and shows Sign In / Get Started', () => {
     render(
       <MemoryRouter>
-        <AuthProvider>
-          <Navbar />
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <Navbar />
+          </AuthProvider>
+        </ThemeProvider>
       </MemoryRouter>,
     );
 
@@ -41,9 +44,11 @@ describe('Navbar', () => {
 
     render(
       <MemoryRouter>
-        <AuthProvider>
-          <Navbar />
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <Navbar />
+          </AuthProvider>
+        </ThemeProvider>
       </MemoryRouter>,
     );
 

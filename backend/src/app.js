@@ -6,6 +6,8 @@ import { env } from './config/env.js';
 import authRoutes from './routes/authRoutes.js';
 import eventRoutes from './routes/eventRoutes.js';
 import bookingRoutes from './routes/bookingRoutes.js';
+import userRoutes from './routes/userRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 import { errorMiddleware } from './middleware/errorMiddleware.js';
 import { ApiError } from './utils/ApiError.js';
 
@@ -44,6 +46,8 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/bookings', bookingRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use((_req, _res, next) => {
   next(new ApiError(404, 'API route not found.'));

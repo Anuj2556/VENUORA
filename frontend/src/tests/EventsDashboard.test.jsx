@@ -1,8 +1,9 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext.jsx';
+import { ThemeProvider } from '../context/ThemeContext.jsx';
 import EventsDashboardPage from '../pages/EventsDashboardPage.jsx';
 
 describe('EventsDashboardPage', () => {
@@ -55,16 +56,22 @@ describe('EventsDashboardPage', () => {
 
     render(
       <MemoryRouter>
-        <AuthProvider>
-          <EventsDashboardPage />
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <EventsDashboardPage />
+          </AuthProvider>
+        </ThemeProvider>
       </MemoryRouter>,
     );
 
-    expect(await screen.findByText('Venuora Rock Fest')).toBeInTheDocument();
-    expect(screen.getByText('React Architecture Workshop')).toBeInTheDocument();
-    expect(screen.getByText(/^42 left$/i)).toBeInTheDocument();
-    expect(screen.getByText(/sold out/i)).toBeInTheDocument();
+    const rockFestMatches = await screen.findAllByText('Venuora Rock Fest');
+    expect(rockFestMatches.length).toBeGreaterThanOrEqual(1);
+
+    const eventListSection = document.getElementById('event-list');
+    expect(within(eventListSection).getByText('Venuora Rock Fest')).toBeInTheDocument();
+    expect(within(eventListSection).getByText('React Architecture Workshop')).toBeInTheDocument();
+    expect(within(eventListSection).getByText(/^42 seats left$/i)).toBeInTheDocument();
+    expect(within(eventListSection).getByText(/sold out/i)).toBeInTheDocument();
 
     await user.type(screen.getByPlaceholderText(/search by event name or venue/i), 'Mumbai');
     await user.click(screen.getByRole('button', { name: /category/i }));

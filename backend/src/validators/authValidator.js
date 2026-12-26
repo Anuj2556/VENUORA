@@ -50,3 +50,26 @@ const changePasswordSchema = z.object({
 export function validateChangePasswordInput(body) {
   return parseWithSchema(changePasswordSchema, body);
 }
+
+const forgotPasswordSchema = z.object({
+  email: z
+    .string({ required_error: 'Email is required.' })
+    .trim()
+    .email('Please provide a valid email address.')
+    .transform((value) => value.toLowerCase()),
+});
+
+const resetPasswordSchema = z.object({
+  token: z.string({ required_error: 'Reset token is required.' }).trim().min(1, 'Reset token is required.'),
+  newPassword: z
+    .string({ required_error: 'New password is required.' })
+    .min(6, 'New password must be at least 6 characters long.'),
+});
+
+export function validateForgotPasswordInput(body) {
+  return parseWithSchema(forgotPasswordSchema, body);
+}
+
+export function validateResetPasswordInput(body) {
+  return parseWithSchema(resetPasswordSchema, body);
+}

@@ -1,6 +1,19 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
-import { validateRegisterInput, validateLoginInput, validateChangePasswordInput } from '../validators/authValidator.js';
-import { registerUser, loginUser, getCurrentUser, changeUserPassword } from '../services/authService.js';
+import {
+  validateRegisterInput,
+  validateLoginInput,
+  validateChangePasswordInput,
+  validateForgotPasswordInput,
+  validateResetPasswordInput,
+} from '../validators/authValidator.js';
+import {
+  registerUser,
+  loginUser,
+  getCurrentUser,
+  changeUserPassword,
+  requestPasswordReset,
+  resetPasswordWithToken,
+} from '../services/authService.js';
 
 export const register = asyncHandler(async (req, res) => {
   const input = validateRegisterInput(req.body);
@@ -22,5 +35,17 @@ export const me = asyncHandler(async (req, res) => {
 export const changePassword = asyncHandler(async (req, res) => {
   const input = validateChangePasswordInput(req.body);
   const result = await changeUserPassword(req.user.id, input);
+  res.status(200).json(result);
+});
+
+export const forgotPassword = asyncHandler(async (req, res) => {
+  const { email } = validateForgotPasswordInput(req.body);
+  const result = await requestPasswordReset(email);
+  res.status(200).json(result);
+});
+
+export const resetPassword = asyncHandler(async (req, res) => {
+  const input = validateResetPasswordInput(req.body);
+  const result = await resetPasswordWithToken(input);
   res.status(200).json(result);
 });
