@@ -152,4 +152,30 @@ describe('Routing Guards, 404 NotFound & Role-Aware SiteFooter', () => {
     expect(screen.queryByRole('link', { name: /my bookings/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /attendee login/i })).not.toBeInTheDocument();
   });
+
+  it('renders custom 404 page when fetching an event returns 404 or network fetch fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 404,
+        json: async () => ({ message: 'Event not found.' }),
+      }),
+    );
+
+    window.history.pushState({}, '', '/events/non-existent-id');
+    render(<App />);
+
+    expect(await screen.findByText(/error 404/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /event not found/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument();
+
+    // Also test network/fetch failure on EventsDashboardPage ("/")
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    window.history.pushState({}, '', '/');
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: /unable to fetch events/i })).toBeInTheDocument();
+    expect(screen.getByText(/unable to fetch data from the venuora server/i)).toBeInTheDocument();
+  });
 });

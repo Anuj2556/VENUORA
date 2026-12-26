@@ -6,11 +6,13 @@ import { getCategoryImage } from '../api/eventAdapter.js';
 import { formatCurrency, formatEventDate, isEventPast } from '../utils/formatters.js';
 import StatusBadge from '../components/StatusBadge.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
+import NotFoundPage from './NotFoundPage.jsx';
 
 export default function MyBookingsPage() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [fetchError, setFetchError] = useState('');
   const [actionMessage, setActionMessage] = useState('');
 
   const [selectedBooking, setSelectedBooking] = useState(null);
@@ -18,12 +20,12 @@ export default function MyBookingsPage() {
 
   async function loadBookings() {
     setLoading(true);
-    setError('');
+    setFetchError('');
     try {
       const data = await getMyBookingsApi();
       setBookings(data.bookings || []);
     } catch (err) {
-      setError(err.message);
+      setFetchError(err.message);
     } finally {
       setLoading(false);
     }
@@ -96,7 +98,17 @@ export default function MyBookingsPage() {
           </div>
         )}
 
-        {!loading && bookings.length === 0 && (
+        {!loading && fetchError && (
+          <NotFoundPage
+            compact
+            code="404"
+            title="Unable to Fetch Bookings"
+            message={fetchError}
+            onRetry={loadBookings}
+          />
+        )}
+
+        {!loading && !fetchError && bookings.length === 0 && (
           <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center">
             <Ticket className="mx-auto h-10 w-10 text-muted" />
             <h2 className="mt-3 font-display text-lg font-bold text-foreground">No bookings yet</h2>
@@ -136,9 +148,6 @@ export default function MyBookingsPage() {
                       <StatusBadge variant={booking.status}>
                         {booking.status === 'confirmed' ? 'Confirmed' : 'Cancelled'}
                       </StatusBadge>
-                      {eventInfo?.eventCode && (
-                        <span className="text-xs font-mono text-muted">{eventInfo.eventCode}</span>
-                      )}
                       {past && booking.status === 'confirmed' && (
                         <StatusBadge variant="past">Event Started</StatusBadge>
                       )}

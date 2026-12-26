@@ -1,23 +1,30 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Children, useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
+const ROTATE_INTERVAL_MS = 4000;
 const INTERACTION_PAUSE_MS = 5000;
-const SCROLL_SPEED_PX_PER_SEC = 48;
 
 /**
- * Continuously auto-scrolling horizontal event rail.
- * Duplicates children seamlessly for smooth looping, pauses for 5 seconds
- * on user interaction, and automatically resumes.
+ * Auto-rotating banner carousel showing one featured spotlight slide at a time
+ * without duplicating items. Pauses for 5 seconds on user interaction, then resumes.
  */
 export default function AutoScroll({ title, subtitle, children }) {
-  const railRef = useRef(null);
-  const trackRef = useRef(null);
+  const slides = Children.toArray(children);
+  const slideCount = slides.length;
   const resumeTimerRef = useRef(null);
+
+  const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
   const prefersReducedMotion =
     typeof window !== 'undefined' &&
     Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+
+  useEffect(() => {
+    if (activeIndex >= slideCount && slideCount > 0) {
+      setActiveIndex(0);
+    }
+  }, [activeIndex, slideCount]);
 
   const pauseAndScheduleResume = useCallback(() => {
     setIsPaused(true);
@@ -38,42 +45,20 @@ export default function AutoScroll({ title, subtitle, children }) {
   }, []);
 
   useEffect(() => {
-    if (isPaused || prefersReducedMotion) return undefined;
+    if (isPaused || prefersReducedMotion || slideCount <= 1) return undefined;
 
-    let frameId = 0;
-    let lastTimestamp = null;
-    let subPixelCarry = 0;
+    const intervalId = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % slideCount);
+    }, ROTATE_INTERVAL_MS);
 
-    function tick(timestamp) {
-      const container = railRef.current;
-      if (container) {
-        if (lastTimestamp !== null) {
-          const deltaSeconds = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
-          subPixelCarry += deltaSeconds * SCROLL_SPEED_PX_PER_SEC;
-          const step = Math.floor(subPixelCarry);
-          if (step >= 1) {
-            subPixelCarry -= step;
-            const singleLoopWidth = trackRef.current?.scrollWidth || container.scrollWidth / 2;
-            const nextLeft = container.scrollLeft + step;
-            if (singleLoopWidth > 0 && nextLeft >= singleLoopWidth) {
-              container.scrollLeft = nextLeft - singleLoopWidth;
-            } else {
-              container.scrollLeft = nextLeft;
-            }
-          }
-        }
-        lastTimestamp = timestamp;
-      }
-      frameId = window.requestAnimationFrame(tick);
-    }
+    return () => window.clearInterval(intervalId);
+  }, [isPaused, prefersReducedMotion, slideCount]);
 
-    frameId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frameId);
-  }, [isPaused, prefersReducedMotion]);
+  if (slideCount === 0) return null;
 
-  function scrollByOffset(offset) {
+  function goToSlide(index) {
     pauseAndScheduleResume();
-    railRef.current?.scrollBy({ left: offset, behavior: 'smooth' });
+    setActiveIndex(((index % slideCount) + slideCount) % slideCount);
   }
 
   return (
@@ -84,43 +69,79 @@ export default function AutoScroll({ title, subtitle, children }) {
           {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label="Scroll previous"
-            onClick={() => scrollByOffset(-340)}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:bg-secondary"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Scroll next"
-            onClick={() => scrollByOffset(340)}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:bg-secondary"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
+        {slideCount > 1 && (
+          <div className="flex items-center gap-2">
+            <span className="mr-1 font-mono text-xs text-muted">
+              {String(activeIndex + 1).padStart(2, '0')} / {String(slideCount).padStart(2, '0')}
+            </span>
+            <button
+              type="button"
+              aria-label="Scroll previous"
+              onClick={() => goToSlide(activeIndex - 1)}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:bg-secondary"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Scroll next"
+              onClick={() => goToSlide(activeIndex + 1)}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:bg-secondary"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        )}
       </div>
 
       <div
-        ref={railRef}
-        data-testid="autoscroll-rail"
+        data-testid="autoscroll-carousel"
+        aria-roledescription="carousel"
+        aria-label={title}
         onPointerDown={pauseAndScheduleResume}
         onTouchStart={pauseAndScheduleResume}
         onWheel={pauseAndScheduleResume}
         onMouseEnter={pauseAndScheduleResume}
         onFocusCapture={pauseAndScheduleResume}
-        className="flex gap-5 overflow-x-auto pb-3"
+        className="overflow-hidden rounded-[28px] border border-border bg-card shadow-brand"
       >
-        <div ref={trackRef} className="flex shrink-0 gap-5">
-          {children}
-        </div>
-        <div aria-hidden="true" className="flex shrink-0 gap-5">
-          {children}
+        <div
+          data-testid="autoscroll-track"
+          className="flex transition-transform duration-700 ease-out"
+          style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+        >
+          {slides.map((slide, idx) => (
+            <div
+              key={slide.key || idx}
+              aria-hidden={idx !== activeIndex}
+              className="w-full shrink-0"
+            >
+              {slide}
+            </div>
+          ))}
         </div>
       </div>
+
+      {slideCount > 1 && (
+        <div className="flex items-center justify-center gap-2 pt-1" role="tablist" aria-label="Banner slides">
+          {slides.map((_, idx) => {
+            const active = idx === activeIndex;
+            return (
+              <button
+                key={idx}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={`Go to slide ${idx + 1}`}
+                onClick={() => goToSlide(idx)}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  active ? 'w-8 bg-primary' : 'w-2.5 bg-border hover:bg-muted'
+                }`}
+              />
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

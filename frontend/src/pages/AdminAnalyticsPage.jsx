@@ -1,34 +1,30 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getAdminAnalyticsApi } from '../api/adminApi.js';
 import { formatCurrency } from '../utils/formatters.js';
 import AdminNav from '../components/AdminNav.jsx';
+import NotFoundPage from './NotFoundPage.jsx';
 
 export default function AdminAnalyticsPage() {
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    let active = true;
-
-    async function loadAnalytics() {
-      setLoading(true);
-      setError('');
-      try {
-        const data = await getAdminAnalyticsApi();
-        if (active) setAnalytics(data.analytics);
-      } catch (err) {
-        if (active) setError(err.message);
-      } finally {
-        if (active) setLoading(false);
-      }
+  const loadAnalytics = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await getAdminAnalyticsApi();
+      setAnalytics(data.analytics);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
-
-    loadAnalytics();
-    return () => {
-      active = false;
-    };
   }, []);
+
+  useEffect(() => {
+    loadAnalytics();
+  }, [loadAnalytics]);
 
   const occupancyRate =
     analytics && analytics.totalSeats > 0
@@ -46,16 +42,18 @@ export default function AdminAnalyticsPage() {
 
       <AdminNav />
 
-      {error && (
-        <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 dark:text-rose-300">
-          {error}
-        </div>
-      )}
-
-      {loading || !analytics ? (
+      {loading ? (
         <div className="rounded-3xl border border-border bg-card p-10 text-center text-muted">
           Loading analytics...
         </div>
+      ) : error || !analytics ? (
+        <NotFoundPage
+          compact
+          code="404"
+          title="Unable to Fetch Analytics"
+          message={error || 'Platform analytics are currently unavailable.'}
+          onRetry={loadAnalytics}
+        />
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -5,6 +5,7 @@ import { formatEventDate } from '../utils/formatters.js';
 import AdminNav from '../components/AdminNav.jsx';
 import CustomSelect from '../components/CustomSelect.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
+import NotFoundPage from './NotFoundPage.jsx';
 
 const ROLE_OPTIONS = [
   { value: '', label: 'All Roles' },
@@ -108,6 +109,16 @@ export default function AdminUsersPage() {
       <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-brand">
         {loading ? (
           <div className="p-10 text-center text-muted">Loading users...</div>
+        ) : error ? (
+          <div className="p-4">
+            <NotFoundPage
+              compact
+              code="404"
+              title="Unable to Fetch Users"
+              message={error}
+              onRetry={() => fetchUsers(search, role)}
+            />
+          </div>
         ) : users.length === 0 ? (
           <div className="p-10 text-center text-muted">No users matched your search.</div>
         ) : (

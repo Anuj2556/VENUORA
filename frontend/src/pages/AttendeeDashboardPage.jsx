@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Heart, LayoutDashboard, Ticket } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -7,6 +7,7 @@ import { getSavedEventsApi, unsaveEventApi } from '../api/usersApi.js';
 import { formatCurrency, formatEventDate, isEventPast } from '../utils/formatters.js';
 import EventCard from '../components/EventCard.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
+import NotFoundPage from './NotFoundPage.jsx';
 
 export default function AttendeeDashboardPage() {
   const { user } = useAuth();
@@ -16,33 +17,26 @@ export default function AttendeeDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    let active = true;
-
-    async function loadDashboard() {
-      setLoading(true);
-      setError('');
-      try {
-        const [bookingsData, savedData] = await Promise.all([
-          getMyBookingsApi(),
-          getSavedEventsApi(),
-        ]);
-        if (active) {
-          setBookings(bookingsData.bookings || []);
-          setSavedEvents(savedData.savedEvents || []);
-        }
-      } catch (err) {
-        if (active) setError(err.message);
-      } finally {
-        if (active) setLoading(false);
-      }
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [bookingsData, savedData] = await Promise.all([
+        getMyBookingsApi(),
+        getSavedEventsApi(),
+      ]);
+      setBookings(bookingsData.bookings || []);
+      setSavedEvents(savedData.savedEvents || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
-
-    loadDashboard();
-    return () => {
-      active = false;
-    };
   }, []);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
 
   async function handleUnsave(eventId) {
     try {
@@ -96,18 +90,19 @@ export default function AttendeeDashboardPage() {
         </div>
       </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="mt-6 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 dark:text-rose-300"
-        >
-          {error}
-        </div>
-      )}
-
       {loading ? (
         <div className="mt-8 rounded-3xl border border-border bg-card p-10 text-center text-muted">
           Loading your dashboard...
+        </div>
+      ) : error ? (
+        <div className="mt-8">
+          <NotFoundPage
+            compact
+            code="404"
+            title="Unable to Fetch Dashboard"
+            message={error}
+            onRetry={loadDashboard}
+          />
         </div>
       ) : tab === 'overview' ? (
         <div className="mt-8 space-y-8">

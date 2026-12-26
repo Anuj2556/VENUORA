@@ -47,9 +47,6 @@ export default function EventCard({
               </button>
             )}
           </div>
-          <span className="absolute bottom-3 left-3 rounded-lg border border-white/15 bg-neutral-950/85 px-2.5 py-0.5 font-mono text-[11px] font-medium text-white shadow-md backdrop-blur-md">
-            {vm.eventCode}
-          </span>
         </div>
 
         <div className="p-5 pb-0">

@@ -5,6 +5,7 @@ import { formatCurrency, formatEventDate } from '../utils/formatters.js';
 import AdminNav from '../components/AdminNav.jsx';
 import CustomSelect from '../components/CustomSelect.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
+import NotFoundPage from './NotFoundPage.jsx';
 
 const STATUS_OPTIONS = [
   { value: '', label: 'All Statuses' },
@@ -108,6 +109,16 @@ export default function AdminBookingsPage() {
       <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-brand">
         {loading ? (
           <div className="p-10 text-center text-muted">Loading bookings...</div>
+        ) : error ? (
+          <div className="p-4">
+            <NotFoundPage
+              compact
+              code="404"
+              title="Unable to Fetch Bookings"
+              message={error}
+              onRetry={() => fetchBookings(search, status)}
+            />
+          </div>
         ) : bookings.length === 0 ? (
           <div className="p-10 text-center text-muted">No matching bookings found.</div>
         ) : (

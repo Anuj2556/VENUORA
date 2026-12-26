@@ -3,11 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight,
   Calendar,
+  Heart,
   MapPin,
   RotateCcw,
   Search,
   SlidersHorizontal,
   Sparkles,
+  Ticket,
 } from 'lucide-react';
 import { listEventsApi } from '../api/eventsApi.js';
 import { getSavedEventsApi, saveEventApi, unsaveEventApi } from '../api/usersApi.js';
@@ -17,6 +19,8 @@ import EventCard from '../components/EventCard.jsx';
 import AutoScroll from '../components/AutoScroll.jsx';
 import CustomSelect from '../components/CustomSelect.jsx';
 import CustomDateInput from '../components/CustomDateInput.jsx';
+import StatusBadge from '../components/StatusBadge.jsx';
+import NotFoundPage from './NotFoundPage.jsx';
 import { toApiDateParam } from '../utils/formatters.js';
 
 const CATEGORY_PILLS = ['All', 'Music', 'Comedy', 'Sports', 'Workshops', 'Nightlife', 'Theatre', 'Conference'];
@@ -385,22 +389,92 @@ export default function EventsDashboardPage() {
         </div>
       </form>
 
-      {/* Auto-Scrolling Trending Carousel */}
+      {/* Auto-Rotating Spotlight Banner Carousel */}
       {!loading && !error && sortedEvents.length > 1 && (
         <AutoScroll
-          title="Trending & Upcoming"
-          subtitle="Continuous showcase — pauses for 5 seconds when you interact."
+          title="Spotlight Banner Carousel"
+          subtitle="Rotates automatically across featured events — pauses for 5 seconds on interaction."
         >
-          {sortedEvents.slice(0, 8).map((ev) => (
-            <EventCard
-              key={`rail-${ev._id}`}
-              event={ev}
-              isSaved={savedIds.has(ev._id)}
-              onToggleSave={!isAdmin ? handleToggleSave : undefined}
-              showSaveButton={!isAdmin}
-              className="w-72 shrink-0 sm:w-80"
-            />
-          ))}
+          {sortedEvents.slice(0, 6).map((rawEvent) => {
+            const ev = toEventViewModel(rawEvent);
+            const saved = savedIds.has(ev._id);
+            return (
+              <article
+                key={`banner-${ev._id}`}
+                className="grid grid-cols-1 items-stretch lg:grid-cols-12"
+              >
+                <div className="relative aspect-[16/10] overflow-hidden bg-secondary lg:col-span-6 lg:aspect-auto lg:min-h-[320px]">
+                  <img
+                    src={ev.image}
+                    alt={`${ev.name} banner`}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
+                    <span className="rounded-full border border-border/80 bg-card/95 px-3.5 py-1 text-xs font-semibold text-foreground shadow-md backdrop-blur-md">
+                      {ev.category}
+                    </span>
+                    {!isAdmin && (
+                      <button
+                        type="button"
+                        aria-label={saved ? `Remove ${ev.name} from saved events` : `Save ${ev.name}`}
+                        aria-pressed={saved}
+                        onClick={() => handleToggleSave(ev._id)}
+                        className={`flex h-9 w-9 items-center justify-center rounded-full border shadow-md backdrop-blur-md transition ${
+                          saved
+                            ? 'border-primary bg-primary text-white'
+                            : 'border-border/80 bg-card/95 text-foreground hover:bg-card'
+                        }`}
+                      >
+                        <Heart className={`h-4 w-4 ${saved ? 'fill-current' : ''}`} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-6">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <StatusBadge variant={ev.isSoldOut ? 'soldout' : 'available'}>
+                        {ev.isSoldOut ? 'Sold Out' : `${ev.availableSeats} seats left`}
+                      </StatusBadge>
+                      <span className="font-display text-sm font-bold text-primary">
+                        {ev.formattedPrice}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+                      {ev.name}
+                    </h3>
+
+                    <p className="mt-2 line-clamp-2 text-sm text-muted">
+                      {ev.description || ev.highlights.join(' · ')}
+                    </p>
+
+                    <div className="mt-4 space-y-2 text-sm text-muted">
+                      <p className="flex items-center gap-2">
+                        <Calendar className="h-4 w-4 shrink-0 text-primary" />
+                        <span>{ev.formattedDate}</span>
+                      </p>
+                      <p className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4 shrink-0 text-primary" />
+                        <span>{ev.venue}</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-5">
+                    <Link
+                      to={`/events/${ev._id}`}
+                      className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
+                    >
+                      <Ticket className="h-4 w-4" />
+                      {ev.isSoldOut ? 'View Event' : 'Book Spotlight Seats'}
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </AutoScroll>
       )}
 
@@ -429,19 +503,13 @@ export default function EventsDashboardPage() {
         )}
 
         {!loading && error && (
-          <div
-            role="alert"
-            className="rounded-3xl border border-rose-500/30 bg-rose-500/10 p-6 text-center text-rose-600 dark:text-rose-300"
-          >
-            <p className="font-medium">{error}</p>
-            <button
-              type="button"
-              onClick={() => fetchEvents(filters)}
-              className="mt-3 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700"
-            >
-              Retry
-            </button>
-          </div>
+          <NotFoundPage
+            compact
+            code="404"
+            title="Unable to Fetch Events"
+            message={error}
+            onRetry={() => fetchEvents(filters)}
+          />
         )}
 
         {!loading && !error && sortedEvents.length === 0 && (

@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { createEventApi, getEventByIdApi, updateEventApi } from '../api/eventsApi.js';
 import { formatDisplayDateTime, parseDisplayDate } from '../utils/formatters.js';
 import CustomSelect from '../components/CustomSelect.jsx';
 import CustomDateInput from '../components/CustomDateInput.jsx';
+import NotFoundPage from './NotFoundPage.jsx';
 
 const CATEGORY_OPTIONS = [
   { value: 'Music', label: 'Music' },
@@ -36,39 +37,38 @@ export default function EventFormPage() {
   const [loading, setLoading] = useState(isEditing);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState(null);
+
+  const loadEvent = useCallback(async () => {
+    if (!isEditing) return;
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const data = await getEventByIdApi(id);
+      if (data.event) {
+        setForm({
+          eventCode: data.event.eventCode || '',
+          name: data.event.name || '',
+          description: data.event.description || '',
+          venue: data.event.venue || '',
+          category: data.event.category || '',
+          date: formatDisplayDateTime(data.event.date),
+          ticketPrice: String(data.event.ticketPrice ?? ''),
+          totalSeats: String(data.event.totalSeats ?? ''),
+        });
+      } else {
+        setLoadError({ status: 404, message: 'Event not found.' });
+      }
+    } catch (err) {
+      setLoadError({ status: err.status ?? 0, message: err.message });
+    } finally {
+      setLoading(false);
+    }
+  }, [id, isEditing]);
 
   useEffect(() => {
-    if (!isEditing) return undefined;
-    let active = true;
-
-    async function loadEvent() {
-      setLoading(true);
-      try {
-        const data = await getEventByIdApi(id);
-        if (active && data.event) {
-          setForm({
-            eventCode: data.event.eventCode || '',
-            name: data.event.name || '',
-            description: data.event.description || '',
-            venue: data.event.venue || '',
-            category: data.event.category || '',
-            date: formatDisplayDateTime(data.event.date),
-            ticketPrice: String(data.event.ticketPrice ?? ''),
-            totalSeats: String(data.event.totalSeats ?? ''),
-          });
-        }
-      } catch (err) {
-        if (active) setError(err.message);
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-
     loadEvent();
-    return () => {
-      active = false;
-    };
-  }, [id, isEditing]);
+  }, [loadEvent]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -143,6 +143,17 @@ export default function EventFormPage() {
       <div className="mx-auto max-w-3xl px-4 py-12 text-center text-muted">
         Loading event details...
       </div>
+    );
+  }
+
+  if (isEditing && loadError) {
+    return (
+      <NotFoundPage
+        code="404"
+        title={loadError.status === 404 ? 'Event Not Found' : 'Unable to Fetch Event'}
+        message={loadError.message}
+        onRetry={loadEvent}
+      />
     );
   }
 

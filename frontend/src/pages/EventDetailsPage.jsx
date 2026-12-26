@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Calendar, Check, Heart, MapPin, Ticket, Users } from 'lucide-react';
 import { getEventByIdApi } from '../api/eventsApi.js';
@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { formatCurrency } from '../utils/formatters.js';
 import StatusBadge from '../components/StatusBadge.jsx';
 import BookingModal from '../components/BookingModal.jsx';
+import NotFoundPage from './NotFoundPage.jsx';
 
 export default function EventDetailsPage() {
   const { id } = useParams();
@@ -17,35 +18,31 @@ export default function EventDetailsPage() {
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [errorStatus, setErrorStatus] = useState(null);
   const [isSaved, setIsSaved] = useState(false);
 
   const [quantity, setQuantity] = useState(1);
   const [bookingError, setBookingError] = useState('');
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-
-    async function loadEvent() {
-      setLoading(true);
-      setError('');
-      try {
-        const data = await getEventByIdApi(id);
-        if (active) {
-          setEvent(data.event);
-        }
-      } catch (err) {
-        if (active) setError(err.message);
-      } finally {
-        if (active) setLoading(false);
-      }
+  const loadEvent = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    setErrorStatus(null);
+    try {
+      const data = await getEventByIdApi(id);
+      setEvent(data.event);
+    } catch (err) {
+      setError(err.message);
+      setErrorStatus(err.status ?? 0);
+    } finally {
+      setLoading(false);
     }
-
-    loadEvent();
-    return () => {
-      active = false;
-    };
   }, [id]);
+
+  useEffect(() => {
+    loadEvent();
+  }, [loadEvent]);
 
   useEffect(() => {
     if (!isAuthenticated || isAdmin || !id) return;
@@ -85,14 +82,12 @@ export default function EventDetailsPage() {
 
   if (error || !event) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12">
-        <div className="rounded-3xl border border-rose-500/30 bg-rose-500/10 p-6 text-center text-rose-600 dark:text-rose-300">
-          <p className="font-semibold">{error || 'Event not found.'}</p>
-          <Link to="/" className="mt-4 inline-block text-sm font-medium text-primary underline">
-            Back to Events
-          </Link>
-        </div>
-      </div>
+      <NotFoundPage
+        code="404"
+        title={errorStatus === 404 || !error ? 'Event Not Found' : 'Unable to Fetch Event'}
+        message={error || 'The event you requested does not exist or may have been removed.'}
+        onRetry={loadEvent}
+      />
     );
   }
 
@@ -164,7 +159,6 @@ export default function EventDetailsPage() {
 
           <div className="p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="font-mono text-xs text-muted">{vm.eventCode}</span>
               {vm.isPast ? (
                 <StatusBadge variant="past">Event Ended</StatusBadge>
               ) : vm.isSoldOut ? (

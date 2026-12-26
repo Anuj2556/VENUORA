@@ -7,11 +7,13 @@ import AdminNav from '../components/AdminNav.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
 import AddSeatsModal from '../components/AddSeatsModal.jsx';
+import NotFoundPage from './NotFoundPage.jsx';
 
 export default function AdminDashboardPage() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [fetchError, setFetchError] = useState('');
 
   const [seatsTarget, setSeatsTarget] = useState(null);
   const [seatsLoading, setSeatsLoading] = useState(false);
@@ -22,12 +24,12 @@ export default function AdminDashboardPage() {
 
   async function loadAllEvents() {
     setLoading(true);
-    setError('');
+    setFetchError('');
     try {
       const data = await listEventsApi('includePast=true');
       setEvents(data.events || []);
     } catch (err) {
-      setError(err.message);
+      setFetchError(err.message);
     } finally {
       setLoading(false);
     }
@@ -121,6 +123,16 @@ export default function AdminDashboardPage() {
       <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-brand">
         {loading ? (
           <div className="p-8 text-center text-muted">Loading events...</div>
+        ) : fetchError ? (
+          <div className="p-4">
+            <NotFoundPage
+              compact
+              code="404"
+              title="Unable to Fetch Events"
+              message={fetchError}
+              onRetry={loadAllEvents}
+            />
+          </div>
         ) : events.length === 0 ? (
           <div className="p-12 text-center">
             <h2 className="font-display text-lg font-bold text-foreground">No events created yet</h2>

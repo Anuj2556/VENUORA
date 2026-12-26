@@ -16,16 +16,26 @@ export async function apiRequest(path, { method = 'GET', body, token } = {}) {
     headers.Authorization = `Bearer ${authToken}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    const fetchError = new Error('Unable to fetch data from the Venuora server. Please try again.');
+    fetchError.status = 0;
+    fetchError.isFetchError = true;
+    throw fetchError;
+  }
 
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.message || 'Something went wrong. Please try again.');
+    const error = new Error(data.message || 'Something went wrong. Please try again.');
+    error.status = response.status;
+    throw error;
   }
 
   return data;

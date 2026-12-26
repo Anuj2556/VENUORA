@@ -82,6 +82,7 @@ describe('EventDetailsPage & Booking Widget', () => {
     renderDetails();
 
     expect(await screen.findByText('Indie Jazz Night')).toBeInTheDocument();
+    expect(screen.queryByText('EVT-LIVE-01')).not.toBeInTheDocument();
     const qtyInput = screen.getByLabelText(/ticket quantity/i);
     await user.clear(qtyInput);
     await user.type(qtyInput, '3');

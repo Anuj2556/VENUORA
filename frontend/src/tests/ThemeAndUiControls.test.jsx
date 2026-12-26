@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { ThemeProvider, THEME_STORAGE_KEY, useTheme } from '../context/ThemeContext.jsx';
@@ -81,49 +81,50 @@ describe('ThemeContext, PasswordInput & AutoScroll', () => {
     );
   });
 
-  it('AutoScroll has no pause/play button, scrolls continuously, pauses on interaction, and resumes after 5 seconds', () => {
+  it('AutoScroll renders a rotating banner carousel with no pause/play button, auto-rotates, pauses 5s on interaction, then resumes', () => {
     vi.useFakeTimers();
-    const callbacks = [];
-    vi.stubGlobal('requestAnimationFrame', (cb) => {
-      callbacks.push(cb);
-      return callbacks.length;
-    });
-    vi.stubGlobal('cancelAnimationFrame', vi.fn());
-
-    Element.prototype.scrollBy = vi.fn();
 
     render(
-      <AutoScroll title="Trending & Upcoming" subtitle="Live picks">
-        <div>Card 1</div>
-        <div>Card 2</div>
+      <AutoScroll title="Spotlight Banner Carousel" subtitle="Live picks">
+        <div>Slide 1</div>
+        <div>Slide 2</div>
+        <div>Slide 3</div>
       </AutoScroll>,
     );
 
     expect(screen.queryByRole('button', { name: /pause carousel/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /play carousel/i })).not.toBeInTheDocument();
 
-    const rail = screen.getByTestId('autoscroll-rail');
-    Object.defineProperty(rail, 'scrollWidth', { value: 1600, configurable: true });
-    Object.defineProperty(rail, 'clientWidth', { value: 600, configurable: true });
-    rail.scrollLeft = 0;
+    const track = screen.getByTestId('autoscroll-track');
+    expect(track).toHaveStyle({ transform: 'translateX(-0%)' });
 
-    // Trigger next/prev buttons -> should scrollBy and pause for 5 seconds
+    // Auto-rotates after 4s
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(track).toHaveStyle({ transform: 'translateX(-100%)' });
+
+    // User clicks Next -> jumps to slide 3 (200%) and pauses auto-rotation for 5 seconds
     const nextBtn = screen.getByRole('button', { name: /scroll next/i });
-    nextBtn.click();
-    expect(Element.prototype.scrollBy).toHaveBeenCalledTimes(1);
+    act(() => {
+      nextBtn.click();
+    });
+    expect(track).toHaveStyle({ transform: 'translateX(-200%)' });
 
-    // During 5s pause window, advancing frames should not auto-increment scrollLeft
-    const pausedScrollLeft = rail.scrollLeft;
-    vi.advanceTimersByTime(3000);
-    callbacks.splice(0).forEach((cb) => cb(performance.now()));
-    expect(rail.scrollLeft).toBe(pausedScrollLeft);
+    // 4s into the 5s pause window -> still on slide 3 (paused)
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(track).toHaveStyle({ transform: 'translateX(-200%)' });
 
-    // After 5 seconds pass, auto-scroll resumes
-    vi.advanceTimersByTime(2100);
-    const loopStart = performance.now();
-    callbacks.splice(0).forEach((cb) => cb(loopStart));
-    callbacks.splice(0).forEach((cb) => cb(loopStart + 1000));
-    expect(rail.scrollLeft).toBeGreaterThan(pausedScrollLeft);
+    // Finish 5s pause (+1000ms) so React re-arms the 4s rotation interval, then advance 4000ms
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(track).toHaveStyle({ transform: 'translateX(-0%)' });
 
     vi.useRealTimers();
   });
